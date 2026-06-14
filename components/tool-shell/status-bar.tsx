@@ -2,7 +2,7 @@
 
 import { cn } from "@/lib/utils";
 
-type StatusBarSection = {
+export type StatusBarSection = {
   label: string;
   value: string;
   tone?: "default" | "success" | "error" | "muted";

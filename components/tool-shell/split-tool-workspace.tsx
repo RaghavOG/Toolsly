@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Copy, Eraser, Play } from "lucide-react";
 import { toast } from "sonner";
 import type { ToolDefinition } from "@/features/tools/types";
@@ -39,12 +39,11 @@ export type SplitToolWorkspaceProps = {
   outputLanguage?: string;
   inputLabel?: string;
   inputHint?: string;
-  inputPlaceholder?: string;
   sampleInput?: string;
+  initialSecondaryInput?: string;
   secondaryInput?: {
     label: string;
     hint?: string;
-    placeholder?: string;
     language?: string;
   };
   modeToggle?: {
@@ -97,6 +96,7 @@ export function SplitToolWorkspace({
   inputLabel = "Input",
   inputHint,
   sampleInput,
+  initialSecondaryInput = "",
   secondaryInput,
   modeToggle,
   actionItems,
@@ -115,7 +115,7 @@ export function SplitToolWorkspace({
   const prefs = useEditorPreferences();
 
   const [input, setInput] = useState("");
-  const [secondary, setSecondary] = useState("");
+  const [secondary, setSecondary] = useState(initialSecondaryInput);
   const [mode, setMode] = useState<"encode" | "decode">("encode");
   const [debugMode, setDebugMode] = useState(false);
   const [output, setOutput] = useState("");
@@ -240,6 +240,23 @@ export function SplitToolWorkspace({
     ...(durationMs !== null ? [{ label: "Time", value: `${durationMs.toFixed(2)} ms`, tone: "muted" as const }] : []),
   ];
 
+  const modeItems: ActionBarItem[] = showMode
+    ? [
+        {
+          id: "encode",
+          label: modeToggle?.encodeLabel ?? "Encode",
+          active: mode === "encode",
+          onClick: () => setMode("encode"),
+        },
+        {
+          id: "decode",
+          label: modeToggle?.decodeLabel ?? "Decode",
+          active: mode === "decode",
+          onClick: () => setMode("decode"),
+        },
+      ]
+    : [];
+
   return (
     <ToolLayout
       toolbar={
@@ -279,38 +296,16 @@ export function SplitToolWorkspace({
         />
       }
       actionBar={
-        actionItems || actionTrailing || showMode ? (
-          <ActionBar
-            items={
-              actionItems ??
-              (showMode
-                ? [
-                    {
-                      id: "encode",
-                      label: modeToggle?.encodeLabel ?? "Encode",
-                      active: mode === "encode",
-                      onClick: () => setMode("encode"),
-                    },
-                    {
-                      id: "decode",
-                      label: modeToggle?.decodeLabel ?? "Decode",
-                      active: mode === "decode",
-                      onClick: () => setMode("decode"),
-                    },
-                  ]
-                : [])
-            }
-            trailing={
-              <>
-                {autoCopyToggle}
-                {wrapToggle}
-                {actionTrailing}
-              </>
-            }
-          />
-        ) : (
-          <ActionBar items={[]} trailing={<>{autoCopyToggle}{wrapToggle}</>} />
-        )
+        <ActionBar
+          items={actionItems ?? modeItems}
+          trailing={
+            <>
+              {autoCopyToggle}
+              {wrapToggle}
+              {actionTrailing}
+            </>
+          }
+        />
       }
       statusBar={
         <StatusBar
@@ -403,6 +398,3 @@ export function SplitToolWorkspace({
     </ToolLayout>
   );
 }
-
-// React imports needed at top - I forgot useState, useRef, useMemo, useEffect, useCallback
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";

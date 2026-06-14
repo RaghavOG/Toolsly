@@ -7,7 +7,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const isWorkspaceTool = pathname === "/tools/json-formatter";
+  const isWorkspaceTool = pathname?.startsWith("/tools/") && pathname !== "/tools";
 
   return (
     <div className="flex min-h-screen bg-background">

@@ -39,7 +39,7 @@ export default async function ToolPage({ params }: ToolPageProps) {
     <>
       <ToolPageJsonLd tool={tool} seo={seoContent} />
       <ToolRecentTracker slug={slug} />
-      <ToolPageShell tool={tool} seoTitle={seoMeta?.primaryKeyword} variant={slug === "json-formatter" ? "workspace" : "default"}>
+      <ToolPageShell tool={tool} seoTitle={seoMeta?.primaryKeyword} variant="workspace">
         <ToolWorkspaceLazy tool={tool} />
       </ToolPageShell>
       <ToolSeoSections content={seoContent} toolName={tool.name} />
