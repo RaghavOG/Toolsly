@@ -43,6 +43,12 @@ const organizationJsonLd = {
   url: siteConfig.url,
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Any",
+  author: {
+    "@type": "Person",
+    name: siteConfig.author.name,
+    url: siteConfig.links.authorGithub,
+    sameAs: [siteConfig.links.linkedin, siteConfig.links.github],
+  },
   offers: {
     "@type": "Offer",
     price: "0",

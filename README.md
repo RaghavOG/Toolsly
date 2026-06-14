@@ -36,8 +36,36 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run start`     | Start production server  |
 | `npm run lint`      | Run ESLint               |
 | `npm run typecheck` | TypeScript check         |
+| `npm run test`      | Run unit tests (Vitest)  |
+| `npm run test:coverage` | Test coverage report |
 
 Copy `.env.example` to `.env.local` and adjust values as needed.
+
+## Docker
+
+Production image uses Next.js [standalone output](https://nextjs.org/docs/app/api-reference/config/next-config-js/output).
+
+```bash
+# Build and run locally
+docker compose up --build
+
+# Or manually
+docker build -t toolsly:local .
+docker run --rm -p 3000:3000 toolsly:local
+```
+
+Open [http://localhost:3000](http://localhost:3000). Health check: `GET /api/health`.
+
+## CI/CD
+
+GitHub Actions run on every push and pull request:
+
+- **CI** — typecheck, lint, tests, production build, Docker smoke test
+- **CD** — publishes `ghcr.io/raghavog/toolsly` on pushes to `main` and semver tags (`v*.*.*`)
+- **Dependabot** — weekly npm and Actions updates
+- **CodeQL** — security scanning
+
+See [.github/README.md](.github/README.md) for workflow details, registry setup, and release tagging.
 
 ## Project Structure
 
@@ -86,3 +114,7 @@ workers/                # Web Worker entry points
 - `LICENSE`: open-source license
 - `CONTRIBUTING.md`: contributor workflow and expectations
 - `.env.example`: documented environment variables
+
+## Author
+
+**Raghav Singla** — [@RaghavOG](https://github.com/RaghavOG) · [LinkedIn](https://www.linkedin.com/in/singlaraghav)

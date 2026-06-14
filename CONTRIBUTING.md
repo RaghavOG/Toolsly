@@ -51,3 +51,10 @@ This repository is currently in planning and scaffolding stage. When app code is
 - Does it fit the shared UX patterns?
 - Are docs updated if needed?
 
+## Questions
+
+Open a [GitHub issue](https://github.com/RaghavOG/Toolsly/issues) or reach out to the maintainer:
+
+- GitHub: [@RaghavOG](https://github.com/RaghavOG)
+- LinkedIn: [singlaraghav](https://www.linkedin.com/in/singlaraghav)
+

@@ -2,6 +2,15 @@
   "name": "toolsly",
   "version": "0.1.0",
   "private": true,
+  "author": "Raghav Singla <https://github.com/RaghavOG>",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/RaghavOG/Toolsly.git"
+  },
+  "homepage": "https://github.com/RaghavOG/Toolsly#readme",
+  "bugs": {
+    "url": "https://github.com/RaghavOG/Toolsly/issues"
+  },
   "scripts": {
     "dev": "next dev --turbopack",
     "build": "next build",

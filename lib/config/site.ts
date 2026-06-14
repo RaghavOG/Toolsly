@@ -4,8 +4,14 @@ export const siteConfig = {
     "A local-first developer utility workspace. Fast, private tools that run entirely in your browser.",
   url: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
   ogImage: "/og.png",
+  author: {
+    name: "Raghav Singla",
+    githubUsername: "RaghavOG",
+  },
   links: {
-    github: "https://github.com/toolsly/toolsly",
+    github: "https://github.com/RaghavOG/Toolsly",
+    linkedin: "https://www.linkedin.com/in/singlaraghav",
+    authorGithub: "https://github.com/RaghavOG",
   },
 } as const;
 

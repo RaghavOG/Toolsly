@@ -2,7 +2,11 @@
 
 ## Reporting a Vulnerability
 
-If you discover a security issue, please report it privately to the project maintainers instead of opening a public issue.
+If you discover a security issue, please report it privately instead of opening a public issue.
+
+**Preferred:** [GitHub Security Advisories](https://github.com/RaghavOG/Toolsly/security/advisories/new) on this repository.
+
+**Maintainer:** [Raghav Singla](https://github.com/RaghavOG) ([@RaghavOG](https://github.com/RaghavOG))
 
 ## Scope
 
@@ -15,5 +19,4 @@ This project emphasizes local-first processing and privacy-conscious implementat
 
 ## Response
 
-Maintainers should acknowledge valid reports promptly and coordinate a fix before public disclosure when possible.
-
+The maintainer aims to acknowledge valid reports within a few business days and coordinate a fix before public disclosure when possible.
