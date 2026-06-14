@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { SmartInput } from "@/components/intelligence/smart-input";
-import { SearchTrigger } from "@/components/layout/search-trigger";
 import { Container } from "@/components/layout/site-header";
 import { RecentFavoritesSection } from "@/components/home/recent-favorites";
 import { UsageInsights } from "@/components/home/usage-insights";
@@ -48,27 +47,20 @@ export function HomeDashboard({ popularTools }: HomeDashboardProps) {
   return (
     <>
       {/* Access + Intelligence layer */}
-      <section className="border-b border-border">
+      <section className="border-b border-border bg-gradient-to-b from-background to-[#0b0f14]/40">
         <Container className="py-8 sm:py-10">
           <div className="mx-auto max-w-2xl">
             <div className="mb-5 text-center">
-              <h1 className="text-2xl font-bold tracking-tight text-text-primary sm:text-3xl">
+              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
                 Paste.{" "}
-                <span className="text-accent">We route you.</span>
+                <span className="text-primary">We route you.</span>
               </h1>
-              <p className="mt-2 text-sm text-text-secondary">
+              <p className="mt-2 text-sm text-muted-foreground">
                 No tool selection — drop JSON, JWT, URL, or Base64 and go.
               </p>
             </div>
 
             <SmartInput variant="hero" />
-
-            <div className="mt-4 flex justify-center">
-              <div className="w-full max-w-sm">
-                <p className="mb-2 text-center text-xs text-text-muted">or search by name</p>
-                <SearchTrigger variant="header" className="max-w-none" />
-              </div>
-            </div>
             <ShortcutHint />
           </div>
         </Container>
@@ -106,8 +98,8 @@ export function HomeDashboard({ popularTools }: HomeDashboardProps) {
 
 function ShortcutHint() {
   return (
-    <p className="mt-3 text-center text-xs text-text-muted">
-      <kbd className="rounded border border-border bg-bg-secondary px-1.5 py-0.5 font-mono">/</kbd>{" "}
+    <p className="mt-3 text-center text-xs text-muted-foreground">
+      <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono">/</kbd>{" "}
       or <ShortcutKbd /> to search · paste anywhere on this page
     </p>
   );
@@ -116,7 +108,7 @@ function ShortcutHint() {
 function ShortcutKbd() {
   const shortcut = useShortcutLabel();
   return (
-    <kbd className="rounded border border-border bg-bg-secondary px-1.5 py-0.5 font-mono">
+    <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono">
       {shortcut}
     </kbd>
   );

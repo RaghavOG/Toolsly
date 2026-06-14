@@ -2,18 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  Braces,
-  Clock3,
-  Home,
-  LayoutGrid,
-  Star,
-  Wrench,
-} from "lucide-react";
+import { Clock3, Home, LayoutGrid, Star, Wrench, X } from "lucide-react";
 import { availableTools, toolCategories } from "@/features/tools/registry";
 import { useFavorites, useRecents } from "@/features/tools/hooks/use-tool-preferences";
 import { ScrollArea } from "@/components/ui/scroll-area";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { siteConfig } from "@/lib/config/site";
+import { useSidebarStore } from "@/lib/stores/sidebar-store";
 import { cn } from "@/lib/utils";
 
 const navItems = [
@@ -21,10 +16,19 @@ const navItems = [
   { href: "/tools", label: "All Tools", icon: LayoutGrid },
 ] as const;
 
-export function AppSidebar() {
+type AppSidebarProps = {
+  mobile?: boolean;
+};
+
+export function AppSidebar({ mobile = false }: AppSidebarProps) {
   const pathname = usePathname();
+  const collapsed = useSidebarStore((s) => s.collapsed);
+  const setMobileOpen = useSidebarStore((s) => s.setMobileOpen);
+  const isCollapsed = mobile ? false : collapsed;
+
   const { slugs: favorites } = useFavorites();
   const { slugs: recents } = useRecents();
+  const recentSlugs = new Set(recents);
 
   const favoriteTools = favorites
     .map((slug) => availableTools.find((tool) => tool.slug === slug))
@@ -35,107 +39,182 @@ export function AppSidebar() {
     .filter(Boolean)
     .slice(0, 5);
 
+  const closeMobile = () => setMobileOpen(false);
+
   return (
-    <aside className="hidden w-60 shrink-0 border-r border-border bg-[#0b0f14] lg:flex lg:flex-col">
-      <div className="flex h-14 items-center gap-2.5 border-b border-border px-4">
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
-          T
-        </span>
-        <span className="font-semibold tracking-tight text-foreground">{siteConfig.name}</span>
+    <aside
+      className={cn(
+        "flex h-svh min-h-0 flex-col border-r border-border bg-[#0b0f14] transition-[width] duration-200 ease-out",
+        mobile ? "w-60" : isCollapsed ? "w-[3.25rem]" : "w-60",
+      )}
+    >
+      <div
+        className={cn(
+          "flex h-14 shrink-0 items-center border-b border-border",
+          isCollapsed ? "justify-center px-2" : "gap-2.5 px-4",
+        )}
+      >
+        <Link
+          href="/"
+          onClick={closeMobile}
+          className={cn("flex items-center gap-2.5", isCollapsed && "justify-center")}
+        >
+          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
+            T
+          </span>
+          {!isCollapsed ? (
+            <span className="font-semibold tracking-tight text-foreground">{siteConfig.name}</span>
+          ) : null}
+        </Link>
+        {mobile ? (
+          <button
+            type="button"
+            aria-label="Close menu"
+            onClick={closeMobile}
+            className="ml-auto inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted/50 hover:text-foreground"
+          >
+            <X className="size-4" />
+          </button>
+        ) : null}
       </div>
 
-      <ScrollArea className="flex-1">
-        <nav className="space-y-6 p-3">
+      <ScrollArea className="min-h-0 flex-1">
+        <nav className={cn("space-y-5", isCollapsed ? "p-2" : "p-3")}>
           <div className="space-y-0.5">
             {navItems.map((item) => {
               const active = pathname === item.href;
               const Icon = item.icon;
               return (
-                <Link
+                <SidebarLink
                   key={item.href}
                   href={item.href}
-                  className={cn(
-                    "flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors duration-150",
-                    active
-                      ? "bg-primary/15 text-primary"
-                      : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
-                  )}
+                  label={item.label}
+                  active={active}
+                  collapsed={isCollapsed}
+                  onNavigate={closeMobile}
                 >
                   <Icon className="size-4 shrink-0" />
-                  {item.label}
-                </Link>
+                </SidebarLink>
               );
             })}
           </div>
 
           {favoriteTools.length > 0 ? (
-            <SidebarSection title="Favorites" icon={Star}>
+            <SidebarSection title="Favorites" icon={Star} collapsed={isCollapsed}>
               {favoriteTools.map((tool) => (
-                <SidebarToolLink key={tool!.slug} slug={tool!.slug} label={tool!.name} active={pathname === `/tools/${tool!.slug}`} />
+                <SidebarToolLink
+                  key={tool!.slug}
+                  slug={tool!.slug}
+                  label={tool!.name}
+                  active={pathname === `/tools/${tool!.slug}`}
+                  collapsed={isCollapsed}
+                  onNavigate={closeMobile}
+                />
               ))}
             </SidebarSection>
           ) : null}
 
           {recentTools.length > 0 ? (
-            <SidebarSection title="Recent" icon={Clock3}>
+            <SidebarSection title="Recent" icon={Clock3} collapsed={isCollapsed}>
               {recentTools.map((tool) => (
-                <SidebarToolLink key={tool!.slug} slug={tool!.slug} label={tool!.name} active={pathname === `/tools/${tool!.slug}`} />
+                <SidebarToolLink
+                  key={tool!.slug}
+                  slug={tool!.slug}
+                  label={tool!.name}
+                  active={pathname === `/tools/${tool!.slug}`}
+                  collapsed={isCollapsed}
+                  onNavigate={closeMobile}
+                />
               ))}
             </SidebarSection>
           ) : null}
 
-          <SidebarSection title="Categories" icon={Wrench}>
-            {toolCategories.map((category) => {
-              const tools = availableTools.filter((tool) => tool.category === category.id);
-              if (tools.length === 0) return null;
-              return (
-                <div key={category.id} className="space-y-0.5">
-                  <p className="px-3 py-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
-                    {category.name}
-                  </p>
-                  {tools.map((tool) => (
-                    <SidebarToolLink
-                      key={tool.slug}
-                      slug={tool.slug}
-                      label={tool.name}
-                      active={pathname === `/tools/${tool.slug}`}
-                    />
-                  ))}
-                </div>
-              );
-            })}
-          </SidebarSection>
+          {!isCollapsed ? (
+            <SidebarSection title="Categories" icon={Wrench} collapsed={false}>
+              {toolCategories.map((category) => {
+                const tools = availableTools.filter((tool) => tool.category === category.id);
+                if (tools.length === 0) return null;
+                return (
+                  <div key={category.id} className="space-y-0.5">
+                    <p className="px-3 py-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+                      {category.name}
+                    </p>
+                    {tools.map((tool) => (
+                      <SidebarToolLink
+                        key={tool.slug}
+                        slug={tool.slug}
+                        label={tool.name}
+                        active={pathname === `/tools/${tool.slug}` && !recentSlugs.has(tool.slug)}
+                        collapsed={false}
+                        onNavigate={closeMobile}
+                      />
+                    ))}
+                  </div>
+                );
+              })}
+            </SidebarSection>
+          ) : null}
         </nav>
       </ScrollArea>
-
-      <div className="border-t border-border p-3">
-        <div className="rounded-xl border border-border bg-[#111827] p-3">
-          <div className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground">
-            <Braces className="size-4 text-primary" />
-            Install Toolsly
-          </div>
-          <p className="mb-3 text-xs text-muted-foreground">Pin Toolsly for offline access and faster launches.</p>
-          <button
-            type="button"
-            className="w-full rounded-lg bg-primary px-3 py-2 text-xs font-medium text-primary-foreground transition-colors hover:bg-primary/90"
-          >
-            Install App
-          </button>
-        </div>
-      </div>
     </aside>
+  );
+}
+
+function SidebarLink({
+  href,
+  label,
+  active,
+  collapsed,
+  onNavigate,
+  children,
+}: {
+  href: string;
+  label: string;
+  active: boolean;
+  collapsed: boolean;
+  onNavigate?: () => void;
+  children: React.ReactNode;
+}) {
+  const link = (
+    <Link
+      href={href}
+      onClick={onNavigate}
+      className={cn(
+        "flex items-center rounded-lg text-sm transition-colors duration-150",
+        collapsed ? "justify-center p-2.5" : "gap-2.5 px-3 py-2",
+        active
+          ? "bg-primary/15 text-primary"
+          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+      )}
+    >
+      {children}
+      {!collapsed ? label : null}
+    </Link>
+  );
+
+  if (!collapsed) return link;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger render={link} />
+      <TooltipContent side="right">{label}</TooltipContent>
+    </Tooltip>
   );
 }
 
 function SidebarSection({
   title,
   icon: Icon,
+  collapsed,
   children,
 }: {
   title: string;
   icon: React.ComponentType<{ className?: string }>;
+  collapsed: boolean;
   children: React.ReactNode;
 }) {
+  if (collapsed) return <div className="space-y-0.5">{children}</div>;
+
   return (
     <div className="space-y-1">
       <div className="flex items-center gap-2 px-3 py-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
@@ -151,22 +230,40 @@ function SidebarToolLink({
   slug,
   label,
   active,
+  collapsed,
+  onNavigate,
 }: {
   slug: string;
   label: string;
   active: boolean;
+  collapsed: boolean;
+  onNavigate?: () => void;
 }) {
-  return (
+  const initial = label.charAt(0).toUpperCase();
+
+  const link = (
     <Link
       href={`/tools/${slug}`}
+      onClick={onNavigate}
+      title={collapsed ? label : undefined}
       className={cn(
-        "block truncate rounded-lg px-3 py-1.5 text-sm transition-colors duration-150",
+        "flex items-center rounded-lg text-sm transition-colors duration-150",
+        collapsed ? "justify-center p-2 font-mono text-xs font-semibold" : "truncate px-3 py-1.5",
         active
           ? "bg-primary/15 text-primary"
           : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
       )}
     >
-      {label}
+      {collapsed ? initial : label}
     </Link>
+  );
+
+  if (!collapsed) return link;
+
+  return (
+    <Tooltip>
+      <TooltipTrigger render={link} />
+      <TooltipContent side="right">{label}</TooltipContent>
+    </Tooltip>
   );
 }

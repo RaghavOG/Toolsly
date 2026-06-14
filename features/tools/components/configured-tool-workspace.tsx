@@ -68,6 +68,9 @@ function PasswordGeneratorWorkspace({ tool }: { tool: ToolDefinition }) {
       icon={<Lock className="size-5" />}
       breadcrumb={breadcrumb(tool)}
       generate={() => generatePassword(length)}
+      autoGenerateOnMount
+      outputLabel={`${length} characters`}
+      emptyHint="Click Generate to create a secure password"
       actionTrailing={
         <DropdownMenu>
           <DropdownMenuTrigger>
@@ -236,7 +239,9 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
           icon={<Fingerprint className="size-5" />}
           breadcrumb={breadcrumb(tool)}
           generate={() => crypto.randomUUID()}
-          outputLanguage="plaintext"
+          autoGenerateOnMount
+          outputLabel="RFC 4122 UUID"
+          emptyHint="Click Generate — or press the button below"
         />
       );
 

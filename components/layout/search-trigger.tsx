@@ -18,15 +18,15 @@ export function SearchTrigger({ className, variant = "header" }: SearchTriggerPr
       type="button"
       onClick={() => setOpen(true)}
       className={cn(
-        "group flex w-full items-center gap-3 rounded-lg border border-border bg-bg-secondary text-left transition-colors",
-        "hover:border-accent/40 hover:bg-bg-tertiary",
-        variant === "header" && "h-9 flex-1 max-w-md px-3",
+        "group flex w-full items-center gap-3 rounded-lg border border-border bg-muted/40 text-left transition-colors",
+        "hover:border-primary/30 hover:bg-muted/60",
+        variant === "header" && "h-9 flex-1 px-3",
         variant === "hero" && "h-14 px-5 shadow-sm",
         className,
       )}
     >
       <svg
-        className="shrink-0 text-text-muted"
+        className="shrink-0 text-muted-foreground"
         width={variant === "hero" ? 20 : 16}
         height={variant === "hero" ? 20 : 16}
         viewBox="0 0 24 24"
@@ -38,14 +38,15 @@ export function SearchTrigger({ className, variant = "header" }: SearchTriggerPr
       </svg>
       <span
         className={cn(
-          "flex-1 text-text-muted",
+          "flex-1 text-muted-foreground",
           variant === "hero" ? "text-base" : "text-sm",
         )}
       >
-        Search tools… type a name or press{" "}
-        <span className="font-mono text-text-secondary">/</span>
+        Search tools…{" "}
+        <span className="hidden sm:inline">type a name or press </span>
+        <span className="font-mono text-foreground/70">/</span>
       </span>
-      <kbd className="hidden rounded border border-border bg-bg-primary px-2 py-1 font-mono text-[11px] text-text-muted sm:inline">
+      <kbd className="hidden rounded border border-border bg-background px-2 py-1 font-mono text-[11px] text-muted-foreground sm:inline">
         {shortcut}
       </kbd>
     </button>

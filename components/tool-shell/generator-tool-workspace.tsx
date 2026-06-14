@@ -1,14 +1,12 @@
 "use client";
 
-import { useCallback, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useState, type ReactNode } from "react";
 import { Copy, Eraser, RefreshCw } from "lucide-react";
 import { toast } from "sonner";
 import type { ToolDefinition } from "@/features/tools/types";
 import { useAutoCopy } from "@/features/tools/hooks/use-auto-copy";
 import { usePersistedToolState } from "@/features/tools/hooks/use-persisted-tool-state";
 import { useToolKeyboard } from "@/features/tools/hooks/use-tool-keyboard";
-import { CodeEditor, type CursorPosition } from "@/components/tool-shell/code-editor";
-import { EditorPanel } from "@/components/tool-shell/editor-panel";
 import { StatusBar } from "@/components/tool-shell/status-bar";
 import { ToolLayout } from "@/components/tool-shell/tool-layout";
 import { ToolToolbar } from "@/components/tool-shell/tool-toolbar";
@@ -17,16 +15,18 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { setAutoCopy } from "@/lib/storage/tool-ux";
-import { useEditorPreferences } from "@/lib/stores/editor-preferences";
+import { cn } from "@/lib/utils";
 
 type GeneratorToolWorkspaceProps = {
   tool: ToolDefinition;
   icon: ReactNode;
   breadcrumb: { label: string; href?: string }[];
   generate: () => string;
-  outputLanguage?: string;
   actionTrailing?: ReactNode;
   primaryActionLabel?: string;
+  autoGenerateOnMount?: boolean;
+  outputLabel?: string;
+  emptyHint?: string;
 };
 
 export function GeneratorToolWorkspace({
@@ -34,14 +34,15 @@ export function GeneratorToolWorkspace({
   icon,
   breadcrumb,
   generate,
-  outputLanguage = "plaintext",
   actionTrailing,
   primaryActionLabel = "Generate",
+  autoGenerateOnMount = false,
+  outputLabel = "Generated value",
+  emptyHint = "Click Generate to create a value",
 }: GeneratorToolWorkspaceProps) {
   const autoCopy = useAutoCopy();
-  const prefs = useEditorPreferences();
   const [output, setOutput] = useState("");
-  const [cursor, setCursor] = useState<CursorPosition>({ line: 1, column: 1 });
+  const [hasGenerated, setHasGenerated] = useState(false);
 
   usePersistedToolState({
     slug: tool.slug,
@@ -60,6 +61,7 @@ export function GeneratorToolWorkspace({
   const runGenerate = useCallback(() => {
     const value = generate();
     setOutput(value);
+    setHasGenerated(true);
     if (autoCopy) {
       void navigator.clipboard.writeText(value);
       toast.success("Generated and copied");
@@ -68,13 +70,21 @@ export function GeneratorToolWorkspace({
     }
   }, [autoCopy, generate]);
 
+  useEffect(() => {
+    if (!autoGenerateOnMount || hasGenerated || output) return;
+    runGenerate();
+  }, [autoGenerateOnMount, hasGenerated, output, runGenerate]);
+
   const copyOutput = useCallback(() => {
     if (!output) return;
     void navigator.clipboard.writeText(output);
     toast.success("Copied to clipboard");
   }, [output]);
 
-  const clearOutput = useCallback(() => setOutput(""), []);
+  const clearOutput = useCallback(() => {
+    setOutput("");
+    setHasGenerated(false);
+  }, []);
 
   useToolKeyboard({ onRun: runGenerate, onCopyOutput: copyOutput });
 
@@ -93,7 +103,7 @@ export function GeneratorToolWorkspace({
                 <Copy className="size-3.5" />
                 Copy
               </Button>
-              <Button variant="outline" size="sm" onClick={clearOutput}>
+              <Button variant="outline" size="sm" onClick={clearOutput} disabled={!output}>
                 <Eraser className="size-3.5" />
                 Clear
               </Button>
@@ -127,16 +137,6 @@ export function GeneratorToolWorkspace({
                   Auto-copy
                 </Label>
               </div>
-              <div className="flex items-center gap-2">
-                <Switch
-                  id={`wrap-${tool.slug}`}
-                  checked={prefs.wrapLines}
-                  onCheckedChange={(v) => prefs.setWrapLines(v === true)}
-                />
-                <Label htmlFor={`wrap-${tool.slug}`} className="text-xs font-normal text-muted-foreground">
-                  Wrap lines
-                </Label>
-              </div>
               {actionTrailing}
             </>
           }
@@ -144,11 +144,11 @@ export function GeneratorToolWorkspace({
       }
       statusBar={
         <StatusBar
-          left={[{ label: "Output", value: `Ln ${cursor.line}, Col ${cursor.column}` }]}
+          left={[{ label: "Length", value: output ? String(output.length) : "—", tone: "muted" }]}
           right={[
             {
               label: "Status",
-              value: output ? "Generated ✓" : "Click generate",
+              value: output ? "Generated ✓" : "Waiting",
               tone: output ? "success" : "muted",
             },
           ]}
@@ -156,15 +156,50 @@ export function GeneratorToolWorkspace({
       }
     >
       <div className="mx-auto w-full max-w-3xl">
-        <EditorPanel label="Output" hint={output ? "Generated value" : "Press generate to create"}>
-          <CodeEditor
-            value={output}
-            readOnly
-            language={outputLanguage}
-            wordWrap={prefs.wrapLines}
-            onCursorChange={setCursor}
-          />
-        </EditorPanel>
+        <section className="overflow-hidden rounded-xl border border-border bg-[#111827]">
+          <header className="flex items-center justify-between border-b border-border px-4 py-2.5">
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm font-medium text-foreground">Output</h3>
+              <span className="rounded-md bg-muted/60 px-2 py-0.5 text-xs text-muted-foreground">
+                {output ? outputLabel : "Empty"}
+              </span>
+            </div>
+            {output ? (
+              <Button variant="ghost" size="sm" onClick={copyOutput}>
+                <Copy className="size-3.5" />
+                Copy
+              </Button>
+            ) : null}
+          </header>
+
+          <button
+            type="button"
+            onClick={() => (output ? void copyOutput() : runGenerate())}
+            className={cn(
+              "flex w-full min-h-[min(40vh,280px)] flex-col items-center justify-center gap-3 px-6 py-12 text-center transition-colors",
+              output
+                ? "cursor-pointer hover:bg-primary/5"
+                : "cursor-pointer hover:bg-muted/20",
+            )}
+          >
+            {output ? (
+              <>
+                <p className="break-all font-mono text-xl leading-relaxed text-primary sm:text-2xl md:text-3xl">
+                  {output}
+                </p>
+                <p className="text-xs text-muted-foreground">Click to copy</p>
+              </>
+            ) : (
+              <>
+                <RefreshCw className="size-8 text-muted-foreground/50" />
+                <p className="text-sm text-muted-foreground">{emptyHint}</p>
+                <span className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+                  {primaryActionLabel}
+                </span>
+              </>
+            )}
+          </button>
+        </section>
       </div>
     </ToolLayout>
   );

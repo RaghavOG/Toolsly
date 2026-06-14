@@ -22,6 +22,7 @@ type CodeEditorProps = {
   className?: string;
   onCursorChange?: (position: CursorPosition) => void;
   onMount?: (editorInstance: editor.IStandaloneCodeEditor) => void;
+  minimap?: boolean;
 };
 
 let themeRegistered = false;
@@ -41,6 +42,7 @@ export function CodeEditor({
   className,
   onCursorChange,
   onMount,
+  minimap = true,
 }: CodeEditorProps) {
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
 
@@ -51,7 +53,7 @@ export function CodeEditor({
       monaco.editor.setTheme(TOOLSLY_MONACO_THEME);
 
       editorInstance.updateOptions({
-        minimap: { enabled: true, scale: 1, maxColumn: 80 },
+        minimap: { enabled: minimap, scale: 1, maxColumn: 80 },
         scrollBeyondLastLine: false,
         fontFamily: "var(--font-jetbrains-mono), ui-monospace, monospace",
         fontSize: 13,
@@ -76,7 +78,7 @@ export function CodeEditor({
 
       onMount?.(editorInstance);
     },
-    [onCursorChange, onMount, readOnly, wordWrap],
+    [minimap, onCursorChange, onMount, readOnly, wordWrap],
   );
 
   return (
@@ -96,6 +98,7 @@ export function CodeEditor({
         options={{
           readOnly,
           wordWrap: wordWrap ? "on" : "off",
+          minimap: { enabled: minimap },
         }}
       />
     </div>
