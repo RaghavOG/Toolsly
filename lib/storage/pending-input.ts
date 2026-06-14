@@ -82,3 +82,9 @@ export function consumePendingSession(slug: string): PendingToolSession | null {
 export function peekPendingSession(): PendingToolSession | null {
   return activePending ?? readFromStorage();
 }
+
+/** Resets in-memory pending cache (for tests). */
+export function resetPendingInputCache() {
+  activePending = null;
+  appliedInputs.clear();
+}

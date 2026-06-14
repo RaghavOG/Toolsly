@@ -1,4 +1,4 @@
-import { searchTools } from "@/features/tools/registry/tools";
+import { searchTools, toolMap } from "@/features/tools/registry/tools";
 
 export type NlRoute = {
   slug: string;
@@ -11,7 +11,7 @@ const NL_PATTERNS: { pattern: RegExp; slug: string; label: string }[] = [
   { pattern: /json\s+to\s+(ts|typescript)/i, slug: "json-formatter", label: "JSON Formatter" },
   { pattern: /convert\s+json/i, slug: "json-formatter", label: "JSON Formatter" },
   { pattern: /format\s+json|prettify\s+json|beautify\s+json/i, slug: "json-formatter", label: "JSON Formatter" },
-  { pattern: /validate\s+json|check\s+json/i, slug: "json-validator", label: "JSON Validator" },
+  { pattern: /validate\s+json|check\s+json/i, slug: "json-formatter", label: "JSON Formatter" },
   { pattern: /compare\s+json|diff\s+json/i, slug: "json-compare", label: "JSON Compare" },
   { pattern: /decode\s+jwt|jwt\s+decode|inspect\s+jwt/i, slug: "jwt-decoder", label: "JWT Decoder" },
   { pattern: /base64\s+decode|decode\s+base64/i, slug: "base64", label: "Base64" },
@@ -44,18 +44,19 @@ export function resolveNaturalLanguage(query: string): NlRoute | null {
   const normalized = query.trim().toLowerCase();
   if (!normalized) return null;
 
-  for (const { pattern, slug, label } of NL_PATTERNS) {
-    if (pattern.test(normalized)) {
-      return {
-        slug,
-        label,
-        confidence: 0.92,
-        reason: `Matched: "${query.trim()}"`,
-      };
-    }
+  for (const { pattern, slug } of NL_PATTERNS) {
+    if (!pattern.test(normalized)) continue;
+    const tool = toolMap[slug];
+    if (tool?.status !== "available") continue;
+    return {
+      slug: tool.slug,
+      label: tool.name,
+      confidence: 0.92,
+      reason: `Matched: "${query.trim()}"`,
+    };
   }
 
-  const searchHits = searchTools(normalized);
+  const searchHits = searchTools(normalized).filter((tool) => tool.status === "available");
   if (searchHits.length === 1) {
     return {
       slug: searchHits[0].slug,

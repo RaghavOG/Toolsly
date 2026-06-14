@@ -34,6 +34,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
+import { generatePassword, generateUuid } from "@/features/tools/logic/generators";
 import { explainWithAi } from "@/lib/intelligence/explain-output";
 import { hasOpenAiConfigured } from "@/lib/storage/openai-settings";
 
@@ -51,12 +52,6 @@ const SAMPLE_TEST_STRING = "Order 42 ships in 3 days. Ref #99.";
 function breadcrumb(tool: ToolDefinition) {
   const category = toolCategoryMap[tool.category];
   return [{ label: category.name, href: "/tools" }, { label: tool.name }];
-}
-
-function generatePassword(length: number): string {
-  const charset = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789!@#$%^&*";
-  const values = crypto.getRandomValues(new Uint32Array(length));
-  return Array.from(values, (value) => charset[value % charset.length]).join("");
 }
 
 function PasswordGeneratorWorkspace({ tool }: { tool: ToolDefinition }) {
@@ -238,7 +233,7 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
           tool={tool}
           icon={<Fingerprint className="size-5" />}
           breadcrumb={breadcrumb(tool)}
-          generate={() => crypto.randomUUID()}
+          generate={() => generateUuid()}
           autoGenerateOnMount
           outputLabel="RFC 4122 UUID"
           emptyHint="Click Generate — or press the button below"

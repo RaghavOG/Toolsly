@@ -1,3 +1,5 @@
+import { beautifyJson } from "@/features/tools/logic/json-ops";
+
 export type TransformResult = {
   output: string;
   error?: string;
@@ -13,34 +15,34 @@ export type DebugInfo = {
 
 export function formatJson(input: string, debug = false): TransformResult {
   if (!input.trim()) return { output: "" };
-  try {
-    const parsed = JSON.parse(input);
-    return { output: JSON.stringify(parsed, null, 2) };
-  } catch (error) {
-    const message = error instanceof Error ? error.message : "Invalid JSON";
-    if (!debug) {
-      return { output: "", error: "Invalid JSON input." };
-    }
-    const posMatch = message.match(/position (\d+)/i);
-    const position = posMatch ? Number(posMatch[1]) : 0;
-    const { line, column } = positionToLineColumn(input, position);
-    const lines = input.split(/\r?\n/);
-    const problemLine = lines[line - 1] ?? "";
-    return {
-      output: "",
-      error: `JSON error at line ${line}, column ${column}`,
-      debug: {
-        line,
-        column,
-        message,
-        details: [
-          `Line ${line}: ${problemLine}`,
-          " ".repeat(column + `Line ${line}: `.length - 1) + "^",
-          message,
-        ],
-      },
-    };
+
+  const result = beautifyJson(input);
+  if (!result.error) return result;
+
+  const message = result.error;
+  if (!debug) {
+    return { output: "", error: "Invalid JSON input." };
   }
+
+  const posMatch = message.match(/position (\d+)/i);
+  const position = posMatch ? Number(posMatch[1]) : 0;
+  const { line, column } = positionToLineColumn(input, position);
+  const lines = input.split(/\r?\n/);
+  const problemLine = lines[line - 1] ?? "";
+  return {
+    output: "",
+    error: `JSON error at line ${line}, column ${column}`,
+    debug: {
+      line,
+      column,
+      message,
+      details: [
+        `Line ${line}: ${problemLine}`,
+        " ".repeat(column + `Line ${line}: `.length - 1) + "^",
+        message,
+      ],
+    },
+  };
 }
 
 function positionToLineColumn(text: string, position: number): { line: number; column: number } {
