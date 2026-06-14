@@ -9,34 +9,80 @@ Toolsly is a local-first utility workspace for developers, students, and profess
 - Fast, minimal-friction workflows
 - Modular architecture so new tools can be added without rewriting the app
 
-## Planned Stack
+## Stack
 
-- Next.js with App Router
+- Next.js 15 (App Router)
 - TypeScript
-- Zustand and/or lightweight React context
-- Web APIs, Web Workers, and optional WASM for heavy processing
-- LocalStorage or IndexedDB for persistence
+- Tailwind CSS 4
+- Web APIs and Web Workers for client-side processing
+- LocalStorage for persistence (favorites, recents — coming soon)
 - Vercel for deployment
 
-## Project Status
+## Getting Started
 
-This repository is currently in planning/scaffolding stage. The `PRD.md` file is the source product brief, and the agent instruction files in the repo are designed to help coding agents implement the project consistently.
+```bash
+npm install
+npm run dev
+```
+
+Open [http://localhost:3000](http://localhost:3000).
+
+### Scripts
+
+| Command             | Description              |
+| ------------------- | ------------------------ |
+| `npm run dev`       | Start development server |
+| `npm run build`     | Production build         |
+| `npm run start`     | Start production server  |
+| `npm run lint`      | Run ESLint               |
+| `npm run typecheck` | TypeScript check         |
+
+Copy `.env.example` to `.env.local` and adjust values as needed.
+
+## Project Structure
+
+```text
+app/
+  (marketing)/          # Landing page route group
+  tools/                # Tool catalog and detail pages
+  api/                  # Route handlers (health, tools metadata)
+components/
+  ui/                   # Reusable UI primitives
+  layout/               # Header, footer, container
+  tool-shell/           # Tool page scaffolding
+  tools/                # Tool-specific presentation components
+features/
+  tools/
+    registry/           # Typed tool catalog
+    components/         # Tool workspace UI
+    shared/             # Shared tool helpers
+lib/
+  api/                  # API response helpers
+  config/               # Site configuration
+  seo/                  # Metadata utilities
+  storage/              # Local storage keys/helpers
+  utils/                # General utilities
+styles/                 # Global styles and tokens
+workers/                # Web Worker entry points
+```
+
+## API Routes
+
+| Endpoint                | Description                      |
+| ----------------------- | -------------------------------- |
+| `GET /api/health`       | Service health check             |
+| `GET /api/tools`        | List tools (`?q=`, `?category=`) |
+| `GET /api/tools/[slug]` | Single tool metadata             |
 
 ## Key Repo Files
 
 - `PRD.md`: original product requirements
 - `AGENTS.md`: shared instructions for coding agents
-- `CLAUDE.md`: Claude-specific working context
-- `.cursorrules`: Cursor editor guidance
-- `.github/copilot-instructions.md`: GitHub Copilot instructions
-- `docs/`: supporting architecture, roadmap, and catalog docs
+- `docs/ARCHITECTURE.md`: architecture overview
+- `docs/TOOL_CATALOG.md`: planned tool catalog
 
 ## Repository Standards
 
 - `LICENSE`: open-source license
 - `CONTRIBUTING.md`: contributor workflow and expectations
-- `CODE_OF_CONDUCT.md`: collaboration standards
-- `.gitignore`: common ignore rules for Next.js and local tooling
 - `.env.example`: documented environment variables
-- `.editorconfig`: basic formatting consistency
-- `.github/`: issue and pull request templates
