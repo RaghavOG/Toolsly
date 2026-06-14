@@ -48,7 +48,7 @@ export function SiteHeader() {
           href="/"
           className="flex shrink-0 items-center gap-2 font-semibold tracking-tight text-foreground lg:hidden"
         >
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
+          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-border bg-muted/50 font-mono text-[11px] font-semibold">
             T
           </span>
           <span className="hidden sm:inline">{siteConfig.name}</span>

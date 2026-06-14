@@ -44,7 +44,7 @@ export function AppSidebar({ mobile = false }: AppSidebarProps) {
   return (
     <aside
       className={cn(
-        "flex h-svh min-h-0 flex-col border-r border-border bg-[#0b0f14] transition-[width] duration-200 ease-out",
+        "flex h-svh min-h-0 flex-col border-r border-border bg-background transition-[width] duration-200 ease-out",
         mobile ? "w-60" : isCollapsed ? "w-[3.25rem]" : "w-60",
       )}
     >
@@ -59,7 +59,7 @@ export function AppSidebar({ mobile = false }: AppSidebarProps) {
           onClick={closeMobile}
           className={cn("flex items-center gap-2.5", isCollapsed && "justify-center")}
         >
-          <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">
+          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-border bg-muted/50 font-mono text-[11px] font-semibold text-foreground">
             T
           </span>
           {!isCollapsed ? (
@@ -180,11 +180,12 @@ function SidebarLink({
       href={href}
       onClick={onNavigate}
       className={cn(
-        "flex items-center rounded-lg text-sm transition-colors duration-150",
+        "relative flex items-center rounded-md text-sm transition-colors duration-150",
         collapsed ? "justify-center p-2.5" : "gap-2.5 px-3 py-2",
         active
-          ? "bg-primary/15 text-primary"
-          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+          ? "nav-active pl-[10px]"
+          : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
+        collapsed && active && "pl-2.5",
       )}
     >
       {children}
@@ -217,7 +218,7 @@ function SidebarSection({
 
   return (
     <div className="space-y-1">
-      <div className="flex items-center gap-2 px-3 py-1 text-[11px] font-medium tracking-wide text-muted-foreground uppercase">
+      <div className="flex items-center gap-2 px-3 py-1.5 text-[10px] font-medium tracking-widest text-muted-foreground uppercase">
         <Icon className="size-3.5" />
         {title}
       </div>
@@ -247,11 +248,12 @@ function SidebarToolLink({
       onClick={onNavigate}
       title={collapsed ? label : undefined}
       className={cn(
-        "flex items-center rounded-lg text-sm transition-colors duration-150",
-        collapsed ? "justify-center p-2 font-mono text-xs font-semibold" : "truncate px-3 py-1.5",
+        "relative flex items-center rounded-md text-sm transition-colors duration-150",
+        collapsed ? "justify-center p-2 font-mono text-xs font-medium" : "truncate px-3 py-1.5",
         active
-          ? "bg-primary/15 text-primary"
-          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
+          ? "nav-active pl-[10px] font-medium text-foreground"
+          : "text-muted-foreground hover:bg-muted/40 hover:text-foreground",
+        collapsed && active && "pl-2",
       )}
     >
       {collapsed ? initial : label}

@@ -156,7 +156,7 @@ export function GeneratorToolWorkspace({
       }
     >
       <div className="mx-auto w-full max-w-3xl">
-        <section className="overflow-hidden rounded-xl border border-border bg-[#111827]">
+        <section className="overflow-hidden rounded-md border border-border bg-card">
           <header className="flex items-center justify-between border-b border-border px-4 py-2.5">
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-medium text-foreground">Output</h3>
@@ -178,13 +178,13 @@ export function GeneratorToolWorkspace({
             className={cn(
               "flex w-full min-h-[min(40vh,280px)] flex-col items-center justify-center gap-3 px-6 py-12 text-center transition-colors",
               output
-                ? "cursor-pointer hover:bg-primary/5"
-                : "cursor-pointer hover:bg-muted/20",
+                ? "cursor-pointer hover:bg-muted/20"
+                : "cursor-pointer hover:bg-muted/10",
             )}
           >
             {output ? (
               <>
-                <p className="break-all font-mono text-xl leading-relaxed text-primary sm:text-2xl md:text-3xl">
+                <p className="break-all font-mono text-xl leading-relaxed text-foreground sm:text-2xl">
                   {output}
                 </p>
                 <p className="text-xs text-muted-foreground">Click to copy</p>
@@ -193,7 +193,7 @@ export function GeneratorToolWorkspace({
               <>
                 <RefreshCw className="size-8 text-muted-foreground/50" />
                 <p className="text-sm text-muted-foreground">{emptyHint}</p>
-                <span className="rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground">
+                <span className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background">
                   {primaryActionLabel}
                 </span>
               </>

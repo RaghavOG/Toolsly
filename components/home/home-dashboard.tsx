@@ -16,13 +16,11 @@ type HomeDashboardProps = {
 
 function CategoryFallback() {
   return (
-    <section className="border-t border-border py-10">
-      <Container>
-        <div className="mb-5">
-          <h2 className="text-lg font-semibold text-text-primary">Categories</h2>
-          <p className="mt-1 text-sm text-text-muted">Fallback — paste or search is faster.</p>
-        </div>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+    <section className="border-t border-border">
+      <Container className="py-8">
+        <h2 className="text-sm font-medium text-foreground">Browse by category</h2>
+        <p className="mt-1 text-sm text-muted-foreground">Or paste above — routing is faster.</p>
+        <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {toolCategories.map((category) => {
             const count = tools.filter((tool) => tool.category === category.id).length;
             if (count === 0) return null;
@@ -30,10 +28,10 @@ function CategoryFallback() {
               <Link
                 key={category.id}
                 href={`/tools#${category.id}`}
-                className="flex items-center justify-between rounded-lg border border-border bg-bg-secondary px-4 py-3 text-sm transition-colors hover:border-accent/30 hover:bg-bg-tertiary"
+                className="flex items-center justify-between rounded-md border border-border bg-card px-4 py-3 text-sm transition-colors hover:bg-muted/40"
               >
-                <span className="font-medium text-text-primary">{category.name}</span>
-                <span className="text-text-muted">{count}</span>
+                <span className="font-medium text-foreground">{category.name}</span>
+                <span className="font-mono text-xs text-muted-foreground">{count}</span>
               </Link>
             );
           })}
@@ -46,43 +44,42 @@ function CategoryFallback() {
 export function HomeDashboard({ popularTools }: HomeDashboardProps) {
   return (
     <>
-      {/* Access + Intelligence layer */}
-      <section className="border-b border-border bg-gradient-to-b from-background to-[#0b0f14]/40">
-        <Container className="py-8 sm:py-10">
+      <section className="border-b border-border">
+        <Container className="py-10 sm:py-14">
           <div className="mx-auto max-w-2xl">
-            <div className="mb-5 text-center">
-              <h1 className="text-2xl font-bold tracking-tight text-foreground sm:text-3xl">
-                Paste.{" "}
-                <span className="text-primary">We route you.</span>
-              </h1>
-              <p className="mt-2 text-sm text-muted-foreground">
-                No tool selection — drop JSON, JWT, URL, or Base64 and go.
-              </p>
-            </div>
+            <p className="mb-2 font-mono text-xs uppercase tracking-widest text-muted-foreground">
+              Toolsly
+            </p>
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[1.75rem]">
+              What are you working on?
+            </h1>
+            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
+              Paste JSON, a JWT, a URL, or plain text. We&apos;ll open the right tool.
+            </p>
 
-            <SmartInput variant="hero" />
-            <ShortcutHint />
+            <div className="mt-8">
+              <SmartInput variant="hero" />
+              <ShortcutHint />
+            </div>
           </div>
         </Container>
       </section>
 
-      {/* Retention + Access: Top 8 without scroll */}
       <section>
-        <Container className="py-6">
-          <div className="mb-3 flex items-center justify-between">
-            <h2 className="text-sm font-semibold uppercase tracking-wider text-text-muted">
-              Popular tools
-            </h2>
-            <span className="text-xs text-text-muted">Top 8</span>
+        <Container className="py-8">
+          <div className="mb-4 flex items-baseline justify-between">
+            <h2 className="text-sm font-medium text-foreground">Frequently used</h2>
+            <Link href="/tools" className="text-xs text-muted-foreground transition-colors hover:text-foreground">
+              View all
+            </Link>
           </div>
           <PopularToolGrid tools={popularTools} />
         </Container>
       </section>
 
-      {/* Retention layer */}
-      <section>
-        <Container className="pb-6">
-          <div className="grid gap-3 lg:grid-cols-3">
+      <section className="border-t border-border">
+        <Container className="py-8">
+          <div className="grid gap-6 lg:grid-cols-3">
             <div className="lg:col-span-2">
               <RecentFavoritesSection />
             </div>
@@ -98,9 +95,9 @@ export function HomeDashboard({ popularTools }: HomeDashboardProps) {
 
 function ShortcutHint() {
   return (
-    <p className="mt-3 text-center text-xs text-muted-foreground">
-      <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono">/</kbd>{" "}
-      or <ShortcutKbd /> to search · paste anywhere on this page
+    <p className="mt-3 text-xs text-muted-foreground">
+      <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px]">/</kbd>{" "}
+      or <ShortcutKbd /> to search · files can be dropped anywhere
     </p>
   );
 }
@@ -108,7 +105,7 @@ function ShortcutHint() {
 function ShortcutKbd() {
   const shortcut = useShortcutLabel();
   return (
-    <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono">
+    <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px]">
       {shortcut}
     </kbd>
   );

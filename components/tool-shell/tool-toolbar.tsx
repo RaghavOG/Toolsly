@@ -25,18 +25,18 @@ export function ToolToolbar({
   className,
 }: ToolToolbarProps) {
   return (
-    <div className={cn("space-y-3 border-b border-border pb-3", className)}>
+    <header className={cn("space-y-3 border-b border-border pb-4", className)}>
       {breadcrumb?.length ? (
-        <nav className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+        <nav className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
           {breadcrumb.map((item, index) => (
-            <span key={`${item.label}-${index}`} className="flex items-center gap-1.5">
-              {index > 0 ? <span className="text-border">›</span> : null}
+            <span key={`${item.label}-${index}`} className="flex items-center gap-1">
+              {index > 0 ? <span className="opacity-40">/</span> : null}
               {item.href ? (
                 <Link href={item.href} className="transition-colors hover:text-foreground">
                   {item.label}
                 </Link>
               ) : (
-                <span className="text-foreground">{item.label}</span>
+                <span>{item.label}</span>
               )}
             </span>
           ))}
@@ -45,13 +45,13 @@ export function ToolToolbar({
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
-          <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/20">
+          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-md border border-border bg-card text-muted-foreground">
             {icon}
           </div>
           <div className="min-w-0">
-            <h1 className="text-lg font-semibold tracking-tight text-foreground sm:text-xl">{title}</h1>
+            <h1 className="text-lg font-semibold tracking-tight text-foreground">{title}</h1>
             {description ? (
-              <p className="mt-0.5 max-w-2xl text-sm text-muted-foreground">{description}</p>
+              <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">{description}</p>
             ) : null}
           </div>
         </div>
@@ -61,6 +61,6 @@ export function ToolToolbar({
           <FavoriteButton slug={slug} size="sm" />
         </div>
       </div>
-    </div>
+    </header>
   );
 }

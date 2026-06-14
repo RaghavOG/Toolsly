@@ -82,7 +82,7 @@ export function CodeEditor({
   );
 
   return (
-    <div className={cn("h-full min-h-[320px] overflow-hidden rounded-lg border border-border bg-[#111827]", className)}>
+    <div className={cn("h-full min-h-[320px] overflow-hidden rounded-md border border-border bg-card", className)}>
       <MonacoEditor
         height="100%"
         language={language}

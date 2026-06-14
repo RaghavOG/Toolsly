@@ -326,3 +326,33 @@ Toolsly’s design is built for **developers who value speed, clarity, and contr
 It is not just visually clean — it is **mentally efficient**.
 
 ---
+
+## Workbench v2 (2026) — Decision Log
+
+### Understanding
+
+- **Goal:** Feel like a serious developer workbench (Raycast / Linear / VS Code), not a generic AI landing page.
+- **Users:** Developers who paste-transform-copy daily.
+- **Non-goals:** Marketing gradients, decorative hero sections, purple accent spam.
+
+### Decisions
+
+| Decision | Alternatives | Why |
+|----------|--------------|-----|
+| Monochrome dark base (`#09090b`) | Indigo-tinted dark, pure black | Neutral, timeless; accent via contrast not hue |
+| White primary buttons | Purple CTA buttons | Reads as tool UI, not SaaS template |
+| Left-border nav active state | Filled purple pills | Subtle, scannable, not “startup dashboard” |
+| Segmented action bar | Rounded pill toggles with glow | Matches native/macOS control patterns |
+| Launcher-style home | Centered hero + gradient | Input-first; copy is functional not promotional |
+| Flat cards (border only) | Scale-on-hover + shadow lift | Hover scale reads as AI-generated card grid |
+| Syntax colors muted in Monaco | Rainbow JSON theme | Color serves parsing, not decoration |
+
+### Anti-patterns removed
+
+- Gradient backgrounds on tool/home pages
+- Dashed “drop zone” borders on smart input
+- Duplicate search bars and theme toggles
+- Purple icon halos on tool headers
+- “Paste. **We route you.**” accent headline split
+
+---
