@@ -1,21 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { consumePendingSession } from "@/lib/storage/pending-input";
+import { useMemo, useState } from "react";
+import { getAppliedInput, readPendingSession } from "@/lib/storage/pending-input";
 
 export function usePendingToolInput(slug: string) {
-  const [input, setInput] = useState("");
-  const [mode, setMode] = useState<"encode" | "decode" | undefined>();
-  const [wasAutoRouted, setWasAutoRouted] = useState(false);
+  const session = useMemo(() => readPendingSession(slug), [slug]);
+  const applied = useMemo(() => getAppliedInput(slug), [slug]);
 
-  useEffect(() => {
-    const session = consumePendingSession(slug);
-    if (session) {
-      setInput(session.input);
-      setMode(session.mode);
-      setWasAutoRouted(Boolean(session.auto));
-    }
-  }, [slug]);
+  const [input, setInput] = useState(session?.input ?? applied ?? "");
+  const [mode, setMode] = useState<"encode" | "decode" | undefined>(session?.mode);
+  const [wasAutoRouted, setWasAutoRouted] = useState(Boolean(session?.auto));
 
   return { input, setInput, mode, setMode, wasAutoRouted };
 }

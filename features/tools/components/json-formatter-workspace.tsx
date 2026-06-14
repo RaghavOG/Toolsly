@@ -55,7 +55,7 @@ export function JsonFormatterWorkspace({ tool }: JsonFormatterWorkspaceProps) {
   const { input: pendingInput, mode: pendingMode } = usePendingToolInput(tool.slug);
   const prefs = useEditorPreferences();
 
-  const [input, setInput] = useState(SAMPLE_JSON);
+  const [input, setInput] = useState("");
   const [output, setOutput] = useState("");
   const [activeAction, setActiveAction] = useState<ActiveAction>("format");
   const [inputCursor, setInputCursor] = useState<CursorPosition>({ line: 1, column: 1 });
@@ -334,6 +334,7 @@ export function JsonFormatterWorkspace({ tool }: JsonFormatterWorkspaceProps) {
               onChange={setInput}
               language="json"
               wordWrap={prefs.wrapLines}
+              minimap={false}
               onCursorChange={setInputCursor}
             />
           </EditorPanel>
@@ -370,6 +371,7 @@ export function JsonFormatterWorkspace({ tool }: JsonFormatterWorkspaceProps) {
               readOnly
               language="json"
               wordWrap={prefs.wrapLines}
+              minimap={false}
               onCursorChange={setOutputCursor}
               className={cn(!validation.valid && output === "" && "ring-1 ring-destructive/40")}
             />

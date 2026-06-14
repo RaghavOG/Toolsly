@@ -42,7 +42,7 @@ export function CodeEditor({
   className,
   onCursorChange,
   onMount,
-  minimap = true,
+  minimap = false,
 }: CodeEditorProps) {
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
 

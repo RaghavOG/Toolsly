@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import type { PersistedToolState } from "@/lib/storage/tool-ux";
 import { getToolState, setToolState } from "@/lib/storage/tool-ux";
+import { clearPendingSession, markInputApplied } from "@/lib/storage/pending-input";
 
 type UsePersistedToolStateOptions = {
   slug: string;
@@ -34,14 +35,17 @@ export function usePersistedToolState({
   const hydrated = useRef(false);
 
   useEffect(() => {
-    if (hydrated.current) return;
-    hydrated.current = true;
-
     if (pendingInput) {
       setInput(pendingInput);
       if (pendingMode) setMode(pendingMode);
+      markInputApplied(slug, pendingInput);
+      clearPendingSession();
+      hydrated.current = true;
       return;
     }
+
+    if (hydrated.current) return;
+    hydrated.current = true;
 
     const saved = getToolState(slug);
     if (!saved) return;
