@@ -47,7 +47,10 @@ describe("resolveNaturalLanguage", () => {
   });
 
   it("skips unavailable tools for coming-soon intents", () => {
-    expect(resolveNaturalLanguage("hash generator")).toBeNull();
-    expect(resolveNaturalLanguage("compress image")).toBeNull();
+    expect(resolveNaturalLanguage("compress image")?.slug).toBe("image-compressor");
+  });
+
+  it("routes hash generator intent", () => {
+    expect(resolveNaturalLanguage("hash generator")?.slug).toBe("hash-generator");
   });
 });

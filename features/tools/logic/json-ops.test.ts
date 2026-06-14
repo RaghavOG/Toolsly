@@ -1,10 +1,12 @@
 import { describe, expect, it } from "vitest";
 import {
   beautifyJson,
+  compareJson,
   minifyJson,
   sortJsonKeys,
   stripJsonComments,
   validateJson,
+  validateJsonReport,
 } from "@/features/tools/logic/json-ops";
 
 describe("stripJsonComments", () => {
@@ -88,5 +90,34 @@ describe("validateJson", () => {
     const result = validateJson("{");
     expect(result.valid).toBe(false);
     expect(result.error).toBeTruthy();
+  });
+});
+
+describe("validateJsonReport", () => {
+  it("reports valid JSON with type info", () => {
+    const result = validateJsonReport('{"a":1}');
+    expect(result.output).toContain("Valid JSON");
+    expect(result.output).toContain("object");
+  });
+
+  it("returns error for invalid JSON", () => {
+    expect(validateJsonReport("{").error).toBeTruthy();
+  });
+});
+
+describe("compareJson", () => {
+  it("detects equal documents", () => {
+    const result = compareJson('{"a":1}', '{"a":1}');
+    expect(result.output).toContain("equal");
+  });
+
+  it("lists differences", () => {
+    const result = compareJson('{"a":1}', '{"a":2}');
+    expect(result.output).toContain("difference");
+    expect(result.output).toContain("a");
+  });
+
+  it("requires both inputs", () => {
+    expect(compareJson('{"a":1}', "").error).toBeTruthy();
   });
 });

@@ -66,6 +66,8 @@ export type SplitToolWorkspaceProps = {
   }) => StatusBarSection[];
   outputPanelActions?: ReactNode;
   downloadFileName?: string;
+  /** Extra values that should trigger a re-run when changed (e.g. toggle options). */
+  runDeps?: unknown[];
 };
 
 function DebugPanel({ debug }: { debug: DebugInfo }) {
@@ -109,6 +111,7 @@ export function SplitToolWorkspace({
   statusRight,
   outputPanelActions,
   downloadFileName,
+  runDeps,
 }: SplitToolWorkspaceProps) {
   const { input: pendingInput, mode: pendingMode } = usePendingToolInput(tool.slug);
   const autoCopy = useAutoCopy();
@@ -159,7 +162,7 @@ export function SplitToolWorkspace({
 
   useEffect(() => {
     runTransform();
-  }, [input, secondary, mode, debugMode]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [input, secondary, mode, debugMode, ...(runDeps ?? [])]); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     if (!autoCopy || !output || error) return;

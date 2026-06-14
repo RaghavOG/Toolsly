@@ -25,6 +25,7 @@ import {
 import { toolMap } from "@/features/tools/registry";
 import { addRecent } from "@/lib/storage/tool-preferences";
 import { setPendingSession } from "@/lib/storage/pending-input";
+import { setPendingImageFile } from "@/lib/storage/pending-file";
 import {
   getOpenAiApiKey,
   isAiGuidanceEnabled,
@@ -177,8 +178,9 @@ export function SmartInputProvider({ children }: { children: React.ReactNode }) 
         return;
       }
 
-      if (file.type.startsWith("image/")) {
-        setValue(`Image dropped: ${file.name}. Image tools coming soon.`);
+      if (file.type.startsWith("image/") && route.slug === "image-compressor") {
+        setPendingImageFile(file);
+        navigateToTool("image-compressor", "", undefined, true);
         return;
       }
 

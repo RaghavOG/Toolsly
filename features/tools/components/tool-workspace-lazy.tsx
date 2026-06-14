@@ -25,6 +25,62 @@ const JsonFormatterWorkspace = dynamic(
   { loading: WorkspaceSkeleton, ssr: false },
 );
 
+const HashGeneratorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/hash-generator-workspace").then((mod) => ({
+      default: mod.HashGeneratorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const ImageCompressorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/image-compressor-workspace").then((mod) => ({
+      default: mod.ImageCompressorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const HmacGeneratorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/hmac-generator-workspace").then((mod) => ({
+      default: mod.HmacGeneratorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const QrCodeGeneratorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/qr-code-generator-workspace").then((mod) => ({
+      default: mod.QrCodeGeneratorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const MarkdownPreviewWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/markdown-preview-workspace").then((mod) => ({
+      default: mod.MarkdownPreviewWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const AesCryptoWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/aes-crypto-workspace").then((mod) => ({
+      default: mod.AesCryptoWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const JwtGeneratorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/jwt-generator-workspace").then((mod) => ({
+      default: mod.JwtGeneratorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
 const ConfiguredToolWorkspace = dynamic(
   () =>
     import("@/features/tools/components/configured-tool-workspace").then((mod) => ({
@@ -36,6 +92,27 @@ const ConfiguredToolWorkspace = dynamic(
 export function ToolWorkspaceLazy({ tool }: { tool: ToolDefinition }) {
   if (tool.slug === "json-formatter") {
     return <JsonFormatterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "hash-generator") {
+    return <HashGeneratorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "image-compressor" || tool.slug === "image-resizer" || tool.slug === "image-format-converter") {
+    return <ImageCompressorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "hmac-generator") {
+    return <HmacGeneratorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "qr-code-generator") {
+    return <QrCodeGeneratorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "markdown-preview") {
+    return <MarkdownPreviewWorkspace tool={tool} />;
+  }
+  if (tool.slug === "aes-encrypt") {
+    return <AesCryptoWorkspace tool={tool} />;
+  }
+  if (tool.slug === "jwt-generator") {
+    return <JwtGeneratorWorkspace tool={tool} />;
   }
   if (WORKSPACE_TOOL_SLUGS.has(tool.slug)) {
     return <ConfiguredToolWorkspace tool={tool} />;
