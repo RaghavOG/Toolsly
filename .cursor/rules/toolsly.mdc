@@ -1,0 +1,44 @@
+---
+description: Toolsly project rules and implementation guidance
+globs:
+  - "**/*"
+alwaysApply: true
+---
+
+# Toolsly Rules
+
+## Product Intent
+
+Toolsly is a local-first utility workspace that combines many small, high-value tools in one fast browser experience.
+
+## Build Principles
+
+- Browser-local processing first
+- Modular tool architecture
+- Reusable UI and state patterns
+- Strong TypeScript boundaries
+- Fast and minimal UX
+
+## Preferred Structure
+
+- `app/` for routes and layouts
+- `components/` for shared UI
+- `features/tools/` for tool registry and tool modules
+- `lib/` for helpers, parsers, storage, validation, and shared logic
+- `workers/` for heavy processing
+
+## Coding Guidance
+
+- Prefer generic tool shell components over custom per-tool page code
+- Keep tool transformation logic independently testable
+- Use metadata-driven registration for categories, tags, and search
+- Keep persistence local-only unless explicitly required otherwise
+
+## Near-Term Priorities
+
+1. Foundation and layout shell
+2. Tool discovery and navigation
+3. Reusable tool framework
+4. First wave of core tools
+5. Favorites, recents, and command palette
+

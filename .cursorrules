@@ -1,0 +1,32 @@
+You are working on Toolsly, a local-first developer utility workspace built with Next.js and TypeScript.
+
+Core goals:
+- Keep processing in the browser whenever possible
+- Prioritize modular architecture and reusable tool scaffolding
+- Favor fast, practical UX over unnecessary complexity
+- Preserve privacy-first behavior in implementation details
+
+Project expectations:
+- Use App Router patterns
+- Prefer typed registries and shared abstractions for tools
+- Keep UI components reusable and composable
+- Isolate transform logic from presentation logic
+- Use workers for heavy client-side processing when needed
+
+Implementation priorities:
+- App shell and design system
+- Tool registry and category navigation
+- Reusable tool page layout
+- Favorites, recent tools, and persistent preferences
+- Initial high-value tools such as JSON Formatter, Base64, UUID, Regex, Word Counter, and Password Generator
+
+Avoid:
+- Premature backend dependencies
+- One-off tool implementations when a common scaffold would work
+- Overbuilding AI features before the core utility experience is strong
+
+Before major architecture changes, check:
+- Does this preserve local-first behavior?
+- Will this make future tools easier to add?
+- Can this logic be shared across multiple tools?
+
