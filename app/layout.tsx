@@ -29,7 +29,7 @@ export const metadata: Metadata = createPageMetadata();
 export const viewport: Viewport = {
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#ffffff" },
-    { media: "(prefers-color-scheme: dark)", color: "#0b0f14" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0f1a" },
   ],
   width: "device-width",
   initialScale: 1,
@@ -41,6 +41,7 @@ const organizationJsonLd = {
   name: siteConfig.name,
   description: siteConfig.description,
   url: siteConfig.url,
+  image: `${siteConfig.url}${siteConfig.icon}`,
   applicationCategory: "DeveloperApplication",
   operatingSystem: "Any",
   author: {

@@ -5,9 +5,9 @@ import { usePathname } from "next/navigation";
 import { Clock3, Home, LayoutGrid, Star, Wrench, X } from "lucide-react";
 import { availableTools, toolCategories } from "@/features/tools/registry";
 import { useFavorites, useRecents } from "@/features/tools/hooks/use-tool-preferences";
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
-import { siteConfig } from "@/lib/config/site";
 import { categoryIcons, getToolIcon } from "@/lib/design/tool-icons";
 import { useSidebarStore } from "@/lib/stores/sidebar-store";
 import { cn } from "@/lib/utils";
@@ -60,12 +60,7 @@ export function AppSidebar({ mobile = false }: AppSidebarProps) {
           onClick={closeMobile}
           className={cn("flex items-center gap-2.5", isCollapsed && "justify-center")}
         >
-          <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md border border-accent/30 bg-accent-soft font-mono text-[11px] font-semibold text-accent">
-            T
-          </span>
-          {!isCollapsed ? (
-            <span className="font-semibold tracking-tight text-foreground">{siteConfig.name}</span>
-          ) : null}
+          <BrandLogo size={28} withName={!isCollapsed} />
         </Link>
         {mobile ? (
           <button

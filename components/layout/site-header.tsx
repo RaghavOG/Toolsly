@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { Menu, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { useCommandPalette } from "@/components/command-palette/command-palette-provider";
 import { SearchTrigger } from "@/components/layout/search-trigger";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
 import { AiSettingsButton } from "@/components/settings/ai-settings-dialog";
-import { siteConfig } from "@/lib/config/site";
 import { useSidebarStore } from "@/lib/stores/sidebar-store";
 import { cn } from "@/lib/utils";
 
@@ -48,10 +48,7 @@ export function SiteHeader() {
           href="/"
           className="flex shrink-0 items-center gap-2 font-semibold tracking-tight text-foreground lg:hidden"
         >
-          <span className="inline-flex h-7 w-7 items-center justify-center rounded-md border border-accent/30 bg-accent-soft font-mono text-[11px] font-semibold text-accent">
-            T
-          </span>
-          <span className="hidden sm:inline">{siteConfig.name}</span>
+          <BrandLogo size={28} withName nameClassName="hidden sm:inline" />
         </Link>
 
         {/* Desktop sidebar toggle */}
