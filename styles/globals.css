@@ -114,36 +114,36 @@
 .dark {
   color-scheme: dark;
 
-  --bg-primary: #09090b;
-  --bg-secondary: #0f1115;
-  --bg-tertiary: #18181b;
-  --text-primary: #fafafa;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
-  --border: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.14);
-  --accent-primary: #a1a1aa;
-  --accent-hover: #fafafa;
-  --accent-soft: rgba(255, 255, 255, 0.06);
-  --code-bg: #0f1115;
-  --hero-glow: transparent;
-  --background: #09090b;
-  --foreground: #fafafa;
-  --card: #0f1115;
-  --card-foreground: #fafafa;
-  --popover: #0f1115;
-  --popover-foreground: #fafafa;
-  --primary: #fafafa;
-  --primary-foreground: #09090b;
-  --secondary: #18181b;
-  --secondary-foreground: #fafafa;
-  --muted: #18181b;
-  --muted-foreground: #a1a1aa;
-  --accent: #18181b;
-  --accent-foreground: #fafafa;
+  --bg-primary: #0a0f1a;
+  --bg-secondary: #111827;
+  --bg-tertiary: #1a2234;
+  --text-primary: #f1f5f9;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border: rgba(148, 163, 184, 0.12);
+  --border-strong: rgba(148, 163, 184, 0.22);
+  --accent-primary: #06b6d4;
+  --accent-hover: #22d3ee;
+  --accent-soft: rgba(6, 182, 212, 0.12);
+  --code-bg: #111827;
+  --hero-glow: rgba(6, 182, 212, 0.14);
+  --background: #0a0f1a;
+  --foreground: #f1f5f9;
+  --card: #111827;
+  --card-foreground: #f1f5f9;
+  --popover: #111827;
+  --popover-foreground: #f1f5f9;
+  --primary: #06b6d4;
+  --primary-foreground: #0a0f1a;
+  --secondary: #1a2234;
+  --secondary-foreground: #f1f5f9;
+  --muted: #1a2234;
+  --muted-foreground: #94a3b8;
+  --accent: #1a2234;
+  --accent-foreground: #f1f5f9;
   --destructive: oklch(0.704 0.191 22.216);
-  --input: rgba(255, 255, 255, 0.08);
-  --ring: rgba(255, 255, 255, 0.2);
+  --input: rgba(148, 163, 184, 0.12);
+  --ring: rgba(6, 182, 212, 0.45);
   --chart-1: oklch(0.87 0 0);
   --chart-2: oklch(0.556 0 0);
   --chart-3: oklch(0.439 0 0);
@@ -205,21 +205,21 @@ textarea.font-mono {
 }
 
 .hero-glow {
-  background: transparent;
+  background: radial-gradient(ellipse 80% 50% at 50% -20%, var(--hero-glow), transparent 70%);
 }
 
-/* Workbench utilities */
+.nav-active {
+  border-left: 2px solid var(--accent-primary);
+  background: var(--accent-soft);
+  color: var(--foreground);
+}
+
 .surface-panel {
   background: var(--bg-secondary);
   border: 1px solid var(--border);
 }
 
-.nav-active {
-  border-left: 2px solid var(--foreground);
-  background: var(--accent-soft);
-  color: var(--foreground);
-}
-
+/* Workbench utilities */
 .segmented-control {
   display: inline-flex;
   gap: 2px;

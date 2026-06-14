@@ -1,6 +1,8 @@
 "use client";
 
 import Link from "next/link";
+import { Zap } from "lucide-react";
+import { HeroVisual } from "@/components/brand/hero-visual";
 import { SmartInput } from "@/components/intelligence/smart-input";
 import { Container } from "@/components/layout/site-header";
 import { RecentFavoritesSection } from "@/components/home/recent-favorites";
@@ -8,6 +10,7 @@ import { UsageInsights } from "@/components/home/usage-insights";
 import { PopularToolGrid } from "@/components/tools/popular-tool-grid";
 import { toolCategories, tools } from "@/features/tools/registry";
 import type { ToolDefinition } from "@/features/tools/types";
+import { categoryIcons } from "@/lib/design/tool-icons";
 import { useShortcutLabel } from "@/lib/hooks/use-platform-shortcut";
 
 type HomeDashboardProps = {
@@ -24,13 +27,17 @@ function CategoryFallback() {
           {toolCategories.map((category) => {
             const count = tools.filter((tool) => tool.category === category.id).length;
             if (count === 0) return null;
+            const Icon = categoryIcons[category.id];
             return (
               <Link
                 key={category.id}
                 href={`/tools#${category.id}`}
-                className="flex items-center justify-between rounded-md border border-border bg-card px-4 py-3 text-sm transition-colors hover:bg-muted/40"
+                className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 text-sm transition-colors hover:border-accent/30 hover:bg-accent-soft/30"
               >
-                <span className="font-medium text-foreground">{category.name}</span>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent">
+                  <Icon className="size-4" />
+                </span>
+                <span className="flex-1 font-medium text-foreground">{category.name}</span>
                 <span className="font-mono text-xs text-muted-foreground">{count}</span>
               </Link>
             );
@@ -44,23 +51,28 @@ function CategoryFallback() {
 export function HomeDashboard({ popularTools }: HomeDashboardProps) {
   return (
     <>
-      <section className="border-b border-border">
-        <Container className="py-10 sm:py-14">
-          <div className="mx-auto max-w-2xl">
-            <p className="mb-2 font-mono text-xs uppercase tracking-widest text-muted-foreground">
-              Toolsly
-            </p>
-            <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-[1.75rem]">
-              What are you working on?
-            </h1>
-            <p className="mt-2 max-w-md text-sm leading-relaxed text-muted-foreground">
-              Paste JSON, a JWT, a URL, or plain text. We&apos;ll open the right tool.
-            </p>
+      <section className="relative overflow-hidden border-b border-border hero-glow">
+        <div className="pointer-events-none absolute inset-0 hero-grid opacity-40" />
+        <Container className="relative py-10 sm:py-14">
+          <div className="grid items-center gap-10 lg:grid-cols-2 lg:gap-12">
+            <div>
+              <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-xs text-muted-foreground backdrop-blur-sm">
+                <Zap className="size-3.5 text-accent" />
+                Local-first · No uploads
+              </div>
+              <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
+                What are you working on?
+              </h1>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
+                Paste JSON, a JWT, a URL, or plain text. Toolsly detects the format and opens the right tool instantly.
+              </p>
 
-            <div className="mt-8">
-              <SmartInput variant="hero" />
-              <ShortcutHint />
+              <div className="mt-8">
+                <SmartInput variant="hero" />
+                <ShortcutHint />
+              </div>
             </div>
+            <HeroVisual />
           </div>
         </Container>
       </section>
@@ -69,8 +81,8 @@ export function HomeDashboard({ popularTools }: HomeDashboardProps) {
         <Container className="py-8">
           <div className="mb-4 flex items-baseline justify-between">
             <h2 className="text-sm font-medium text-foreground">Frequently used</h2>
-            <Link href="/tools" className="text-xs text-muted-foreground transition-colors hover:text-foreground">
-              View all
+            <Link href="/tools" className="text-xs text-accent transition-colors hover:text-accent-hover">
+              View all →
             </Link>
           </div>
           <PopularToolGrid tools={popularTools} />
@@ -97,7 +109,7 @@ function ShortcutHint() {
   return (
     <p className="mt-3 text-xs text-muted-foreground">
       <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[11px]">/</kbd>{" "}
-      or <ShortcutKbd /> to search · files can be dropped anywhere
+      or <ShortcutKbd /> to search · drop files anywhere
     </p>
   );
 }

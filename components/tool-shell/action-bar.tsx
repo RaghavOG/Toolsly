@@ -32,7 +32,7 @@ export function ActionBar({ items, trailing, className }: ActionBarProps) {
               className={cn(
                 "inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors",
                 item.active
-                  ? "bg-background text-foreground shadow-sm"
+                  ? "bg-accent-soft text-accent shadow-sm"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >

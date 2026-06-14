@@ -184,7 +184,7 @@ export function GeneratorToolWorkspace({
           >
             {output ? (
               <>
-                <p className="break-all font-mono text-xl leading-relaxed text-foreground sm:text-2xl">
+                <p className="break-all font-mono text-xl leading-relaxed text-accent sm:text-2xl">
                   {output}
                 </p>
                 <p className="text-xs text-muted-foreground">Click to copy</p>
@@ -193,7 +193,7 @@ export function GeneratorToolWorkspace({
               <>
                 <RefreshCw className="size-8 text-muted-foreground/50" />
                 <p className="text-sm text-muted-foreground">{emptyHint}</p>
-                <span className="rounded-md bg-foreground px-4 py-2 text-sm font-medium text-background">
+                <span className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-primary-foreground">
                   {primaryActionLabel}
                 </span>
               </>

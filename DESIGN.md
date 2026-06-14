@@ -356,3 +356,41 @@ It is not just visually clean — it is **mentally efficient**.
 - “Paste. **We route you.**” accent headline split
 
 ---
+
+## Midnight Ocean (2026) — Decision Log
+
+### Understanding
+
+- **Goal:** Distinct, modern developer aesthetic without generic AI-SaaS purple gradients.
+- **Users:** Same power-user audience; visual identity should feel precise and calm.
+- **Non-goals:** Rainbow chrome, decorative stock imagery, per-tool random colors.
+
+### Palette (dark mode primary)
+
+| Token | Value | Role |
+|-------|-------|------|
+| `--bg-primary` | `#0a0f1a` | App shell, minimap |
+| `--bg-secondary` | `#111827` | Panels, cards, Monaco |
+| `--accent-primary` | `#06b6d4` | CTA, active nav, icons |
+| `--accent-hover` | `#22d3ee` | Links, hover |
+| `--accent-soft` | `rgba(6,182,212,0.12)` | Icon wells, active segments |
+| `--hero-glow` | `rgba(6,182,212,0.14)` | Home hero radial |
+
+### Decisions
+
+| Decision | Why |
+|----------|-----|
+| Cyan accent on deep navy | Reads as “terminal / ocean” not startup indigo |
+| Lucide icons per tool (`lib/design/tool-icons.tsx`) | Scannable sidebar and grids without emoji |
+| Inline SVG hero (`HeroVisual`) | Illustrates paste→detect→transform without stock photos |
+| Monaco theme aligned to `#111827` + cyan cursor | Editor feels part of the shell |
+| Generator tools use plain text + cyan output | Avoids Monaco minimap hiding single-line UUIDs |
+
+### Files touched
+
+- `styles/globals.css` — tokens, `hero-glow`, `nav-active`, `segmented-control`
+- `components/home/home-dashboard.tsx` — two-column hero + `HeroVisual`
+- `components/tools/popular-tool-grid.tsx`, `tool-card.tsx`, `app-sidebar.tsx` — icons
+- `lib/editor/monaco-theme.ts` — syntax + editor chrome
+
+---

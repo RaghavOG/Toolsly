@@ -25,7 +25,7 @@ export function FavoriteButton({ slug, className, size = "md" }: FavoriteButtonP
       className={cn(
         "inline-flex items-center justify-center rounded-lg border border-border transition-colors",
         "hover:bg-muted/40",
-        active && "border-border bg-muted text-foreground",
+        active && "border-accent/30 bg-accent-soft text-accent",
         size === "sm" ? "h-7 w-7" : "h-9 w-9",
         className,
       )}
