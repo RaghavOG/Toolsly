@@ -9,7 +9,7 @@ export function usePendingToolInput(slug: string) {
 
   const [input, setInput] = useState(session?.input ?? applied ?? "");
   const [mode, setMode] = useState<"encode" | "decode" | undefined>(session?.mode);
-  const [wasAutoRouted, setWasAutoRouted] = useState(Boolean(session?.auto));
+  const wasAutoRouted = Boolean(session?.auto);
 
   return { input, setInput, mode, setMode, wasAutoRouted };
 }
