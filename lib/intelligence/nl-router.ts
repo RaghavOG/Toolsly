@@ -64,6 +64,18 @@ const NL_PATTERNS: { pattern: RegExp; slug: string; label: string }[] = [
   { pattern: /jwt\s+generat|sign\s+jwt|create\s+jwt/i, slug: "jwt-generator", label: "JWT Generator" },
   { pattern: /resize\s+image|image\s+resiz/i, slug: "image-resizer", label: "Image Resizer" },
   { pattern: /convert\s+image|png\s+to\s+jpg|webp\s+convert/i, slug: "image-format-converter", label: "Image Converter" },
+  { pattern: /fetch\s+to\s+curl|javascript\s+to\s+curl/i, slug: "fetch-to-curl", label: "Fetch to cURL" },
+  { pattern: /parse\s+headers|http\s+header/i, slug: "http-header-parser", label: "HTTP Header Parser" },
+  { pattern: /content\s+type\s+parse|parse\s+content\s+type/i, slug: "content-type-parser", label: "Content-Type Parser" },
+  { pattern: /jsonpath|json\s+path/i, slug: "jsonpath-tester", label: "JSONPath Tester" },
+  { pattern: /json\s+schema\s+valid/i, slug: "json-schema-validator", label: "JSON Schema Validator" },
+  { pattern: /json\s+to\s+schema|generate\s+json\s+schema/i, slug: "json-to-json-schema", label: "JSON to Schema" },
+  { pattern: /format\s+yaml|yaml\s+to\s+json|json\s+to\s+yaml/i, slug: "yaml-formatter", label: "YAML Formatter" },
+  { pattern: /format\s+css|css\s+format/i, slug: "css-formatter", label: "CSS Formatter" },
+  { pattern: /format\s+javascript|format\s+js|js\s+beautif/i, slug: "javascript-formatter", label: "JS Formatter" },
+  { pattern: /escape\s+string|unescape\s+string|js\s+string/i, slug: "string-escaper", label: "String Escape" },
+  { pattern: /binary\s+to\s+hex|hex\s+to\s+decimal|base\s+convert/i, slug: "number-base-converter", label: "Base Converter" },
+  { pattern: /bcrypt/i, slug: "bcrypt-generator", label: "Bcrypt Generator" },
 ];
 
 export function looksLikeNaturalLanguage(text: string): boolean {

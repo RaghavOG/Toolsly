@@ -2,16 +2,18 @@
 
 import { useState } from "react";
 import {
-  Binary,
   Braces,
+  Binary,
   Calendar,
   CaseSensitive,
   Clock3,
+  Code2,
   Database,
   FileCode2,
   Fingerprint,
   GitCompare,
   Globe,
+  Hash,
   KeyRound,
   Link2,
   ListOrdered,
@@ -19,6 +21,7 @@ import {
   Palette,
   Regex,
   Replace,
+  Route,
   ShieldCheck,
   Sparkle,
   Table2,
@@ -47,7 +50,17 @@ import { parseCronExpression } from "@/features/tools/logic/cron";
 import { diffText } from "@/features/tools/logic/text-diff";
 import { formatHtml, formatSql, formatXml } from "@/features/tools/logic/formatters";
 import { lookupHttpStatus, lookupMimeType, parseUserAgent } from "@/features/tools/logic/web-info";
-import { buildQueryParams, buildUtmUrl, curlToFetch } from "@/features/tools/logic/network-tools";
+import { buildQueryParams, buildUtmUrl, curlToFetch, fetchToCurl, parseContentType, parseHttpHeaders } from "@/features/tools/logic/network-tools";
+import { jsonToJsonSchema, testJsonPath } from "@/features/tools/logic/jsonpath";
+import { validateJsonSchema } from "@/features/tools/logic/json-schema";
+import { formatYaml } from "@/features/tools/logic/yaml-ops";
+import {
+  convertNumberBase,
+  escapeJavaScriptString,
+  formatCss,
+  formatJavaScript,
+  unescapeJavaScriptString,
+} from "@/features/tools/logic/code-formatters";
 import { generateFakeData } from "@/features/tools/logic/fake-data";
 import {
   convertCase,
@@ -717,6 +730,63 @@ function FakeDataGeneratorWorkspace({ tool }: { tool: ToolDefinition }) {
   );
 }
 
+function YamlFormatterWorkspace({ tool }: { tool: ToolDefinition }) {
+  const [mode, setMode] = useState<"format" | "minify" | "to-json">("format");
+  const modes = [
+    { id: "format" as const, label: "Format" },
+    { id: "minify" as const, label: "Minify" },
+    { id: "to-json" as const, label: "→ JSON" },
+  ];
+
+  return (
+    <SplitToolWorkspace
+      tool={tool}
+      icon={<FileCode2 className="size-5" />}
+      breadcrumb={breadcrumb(tool)}
+      inputHint="YAML or JSON"
+      sampleInput={"name: Toolsly\nversion: 1.0.0\nfeatures:\n  - json\n  - base64"}
+      transform={({ input }) => formatYaml(input, mode)}
+      runDeps={[mode]}
+      actionItems={modes.map((item) => ({
+        id: item.id,
+        label: item.label,
+        active: mode === item.id,
+        onClick: () => setMode(item.id),
+      }))}
+      primaryActionLabel="Transform"
+    />
+  );
+}
+
+function NumberBaseConverterWorkspace({ tool }: { tool: ToolDefinition }) {
+  const [fromBase, setFromBase] = useState(10);
+  const bases = [
+    { id: 2, label: "Bin" },
+    { id: 8, label: "Oct" },
+    { id: 10, label: "Dec" },
+    { id: 16, label: "Hex" },
+  ];
+
+  return (
+    <SplitToolWorkspace
+      tool={tool}
+      icon={<Hash className="size-5" />}
+      breadcrumb={breadcrumb(tool)}
+      inputHint="Number in selected base"
+      sampleInput="255"
+      transform={({ input }) => convertNumberBase(input, fromBase, fromBase)}
+      runDeps={[fromBase]}
+      actionItems={bases.map((item) => ({
+        id: String(item.id),
+        label: item.label,
+        active: fromBase === item.id,
+        onClick: () => setFromBase(item.id),
+      }))}
+      primaryActionLabel="Convert"
+    />
+  );
+}
+
 export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
   switch (tool.slug) {
     case "base64":
@@ -1162,6 +1232,146 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
 
     case "fake-data-generator":
       return <FakeDataGeneratorWorkspace tool={tool} />;
+
+    case "fetch-to-curl":
+      return (
+        <SplitToolWorkspace
+          tool={tool}
+          icon={<Terminal className="size-5" />}
+          breadcrumb={breadcrumb(tool)}
+          inputHint="JavaScript fetch code"
+          sampleInput={'const response = await fetch("https://api.example.com/users", {\n  method: "GET",\n  headers: { "Authorization": "Bearer token" },\n});'}
+          transform={({ input }) => fetchToCurl(input)}
+          outputLanguage="plaintext"
+          primaryActionLabel="Convert"
+        />
+      );
+
+    case "http-header-parser":
+      return (
+        <SplitToolWorkspace
+          tool={tool}
+          icon={<Route className="size-5" />}
+          breadcrumb={breadcrumb(tool)}
+          inputHint="Raw HTTP headers"
+          sampleInput={"Content-Type: application/json\nAuthorization: Bearer token\nAccept: */*"}
+          transform={({ input }) => parseHttpHeaders(input)}
+          primaryActionLabel="Parse"
+        />
+      );
+
+    case "content-type-parser":
+      return (
+        <SplitToolWorkspace
+          tool={tool}
+          icon={<Route className="size-5" />}
+          breadcrumb={breadcrumb(tool)}
+          inputHint="Content-Type value"
+          sampleInput="application/json; charset=utf-8"
+          transform={({ input }) => parseContentType(input)}
+          primaryActionLabel="Parse"
+        />
+      );
+
+    case "jsonpath-tester":
+      return (
+        <SplitToolWorkspace
+          tool={tool}
+          icon={<Braces className="size-5" />}
+          breadcrumb={breadcrumb(tool)}
+          inputLabel="JSON"
+          inputHint="JSON document"
+          inputLanguage="json"
+          sampleInput={SAMPLE_JSON_A}
+          initialSecondaryInput="$.features"
+          secondaryInput={{ label: "JSONPath", hint: "e.g. $.name or $.features[0]" }}
+          transform={({ input, secondaryInput }) => testJsonPath(input, secondaryInput)}
+          primaryActionLabel="Query"
+        />
+      );
+
+    case "json-schema-validator":
+      return (
+        <SplitToolWorkspace
+          tool={tool}
+          icon={<Braces className="size-5" />}
+          breadcrumb={breadcrumb(tool)}
+          inputLabel="JSON data"
+          inputHint="Data to validate"
+          inputLanguage="json"
+          sampleInput={'{"name":"Toolsly","version":"1.0.0"}'}
+          initialSecondaryInput={'{\n  "type": "object",\n  "properties": {\n    "name": { "type": "string" },\n    "version": { "type": "string" }\n  },\n  "required": ["name"]\n}'}
+          secondaryInput={{ label: "JSON Schema", hint: "Schema definition", language: "json" }}
+          transform={({ input, secondaryInput }) => validateJsonSchema(input, secondaryInput)}
+          primaryActionLabel="Validate"
+        />
+      );
+
+    case "json-to-json-schema":
+      return (
+        <SplitToolWorkspace
+          tool={tool}
+          icon={<Braces className="size-5" />}
+          breadcrumb={breadcrumb(tool)}
+          inputHint="Sample JSON"
+          inputLanguage="json"
+          sampleInput={SAMPLE_JSON_A}
+          transform={({ input }) => jsonToJsonSchema(input)}
+          primaryActionLabel="Generate"
+          downloadFileName="schema.json"
+        />
+      );
+
+    case "yaml-formatter":
+      return <YamlFormatterWorkspace tool={tool} />;
+
+    case "css-formatter":
+      return (
+        <SplitToolWorkspace
+          tool={tool}
+          icon={<FileCode2 className="size-5" />}
+          breadcrumb={breadcrumb(tool)}
+          inputHint="CSS stylesheet"
+          sampleInput=".card{padding:1rem;margin:0 auto;background:#111;color:#fff;border-radius:8px}"
+          transform={({ input }) => formatCss(input)}
+          primaryActionLabel="Format"
+        />
+      );
+
+    case "javascript-formatter":
+      return (
+        <SplitToolWorkspace
+          tool={tool}
+          icon={<Code2 className="size-5" />}
+          breadcrumb={breadcrumb(tool)}
+          inputHint="JavaScript code"
+          sampleInput={"function greet(name){return `Hello, ${name}!`;}"}
+          transform={({ input }) => formatJavaScript(input)}
+          outputLanguage="javascript"
+          primaryActionLabel="Format"
+        />
+      );
+
+    case "string-escaper":
+      return (
+        <SplitToolWorkspace
+          tool={tool}
+          icon={<Type className="size-5" />}
+          breadcrumb={breadcrumb(tool)}
+          inputHint="Plain text or escaped string"
+          sampleInput={'Hello "world"\nNew line'}
+          transform={({ input, mode }) =>
+            mode === "encode" ? escapeJavaScriptString(input) : unescapeJavaScriptString(input)
+          }
+          modeToggle={{ show: () => true, encodeLabel: "Escape", decodeLabel: "Unescape" }}
+          primaryActionLabel="Transform"
+        />
+      );
+
+    case "number-base-converter":
+      return (
+        <NumberBaseConverterWorkspace tool={tool} />
+      );
 
     default:
       return (

@@ -81,6 +81,14 @@ const JwtGeneratorWorkspace = dynamic(
   { loading: WorkspaceSkeleton, ssr: false },
 );
 
+const BcryptGeneratorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/bcrypt-generator-workspace").then((mod) => ({
+      default: mod.BcryptGeneratorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
 const ConfiguredToolWorkspace = dynamic(
   () =>
     import("@/features/tools/components/configured-tool-workspace").then((mod) => ({
@@ -113,6 +121,9 @@ export function ToolWorkspaceLazy({ tool }: { tool: ToolDefinition }) {
   }
   if (tool.slug === "jwt-generator") {
     return <JwtGeneratorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "bcrypt-generator") {
+    return <BcryptGeneratorWorkspace tool={tool} />;
   }
   if (WORKSPACE_TOOL_SLUGS.has(tool.slug)) {
     return <ConfiguredToolWorkspace tool={tool} />;

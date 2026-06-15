@@ -22,7 +22,10 @@ export function buildQueryParams(input: string): TransformResult {
   };
 }
 
-export function buildUtmUrl(input: string, utm: { source: string; medium: string; campaign: string; term?: string; content?: string }): TransformResult {
+export function buildUtmUrl(
+  input: string,
+  utm: { source: string; medium: string; campaign: string; term?: string; content?: string },
+): TransformResult {
   if (!input.trim()) return { output: "" };
   try {
     const url = new URL(input.trim());
@@ -41,10 +44,9 @@ export function curlToFetch(input: string): TransformResult {
   if (!input.trim()) return { output: "" };
 
   const trimmed = input.trim().replace(/^curl\s+/i, "");
-  let url = "";
   const method = trimmed.match(/-X\s+(\w+)/i)?.[1]?.toUpperCase() ?? "GET";
   const urlMatch = trimmed.match(/"(https?:\/\/[^"]+)"|'(https?:\/\/[^']+)'|(https?:\/\/[^\s]+)/);
-  url = urlMatch?.[1] ?? urlMatch?.[2] ?? urlMatch?.[3] ?? "";
+  const url = urlMatch?.[1] ?? urlMatch?.[2] ?? urlMatch?.[3] ?? "";
 
   if (!url) return { output: "", error: "Could not extract URL from cURL command." };
 
@@ -77,4 +79,97 @@ export function curlToFetch(input: string): TransformResult {
     .join("\n");
 
   return { output: fetchCode, debug: { message: `${method} ${url}` } };
+}
+
+export function fetchToCurl(input: string): TransformResult {
+  if (!input.trim()) return { output: "" };
+
+  const urlMatch = input.match(/fetch\s*\(\s*["'`]([^"'`]+)["'`]/);
+  const url = urlMatch?.[1];
+  if (!url) return { output: "", error: "Could not find fetch URL in input." };
+
+  const methodMatch = input.match(/method\s*:\s*["'`](\w+)["'`]/i);
+  const method = methodMatch?.[1]?.toUpperCase() ?? "GET";
+
+  const headerBlock = input.match(/headers\s*:\s*\{([\s\S]*?)\}/);
+  const headers: string[] = [];
+  if (headerBlock) {
+    const pairs = headerBlock[1].matchAll(/["'`]([^"'`]+)["'`]\s*:\s*["'`]([^"'`]*)["'`]/g);
+    for (const [, key, value] of pairs) {
+      headers.push(`-H "${key}: ${value}"`);
+    }
+  }
+
+  const bodyMatch = input.match(/body\s*:\s*(["'`][^"'`]*["'`]|JSON\.stringify\([^)]+\))/);
+  let dataFlag = "";
+  if (bodyMatch) {
+    const raw = bodyMatch[1];
+    const literal = raw.match(/^["'`](.*)["'`]$/)?.[1];
+    dataFlag = literal !== undefined ? `-d '${literal}'` : `-d '${raw}'`;
+  }
+
+  const parts = ["curl", method !== "GET" ? `-X ${method}` : "", `"${url}"`, ...headers, dataFlag].filter(Boolean);
+
+  return { output: parts.join(" \\\n  "), debug: { message: `${method} ${url}` } };
+}
+
+export function parseHttpHeaders(input: string): TransformResult {
+  if (!input.trim()) return { output: "" };
+
+  const lines = input.trim().split(/\r?\n/);
+  const headers: { name: string; value: string }[] = [];
+
+  for (const line of lines) {
+    if (!line.trim() || line.startsWith("HTTP/")) continue;
+    const colon = line.indexOf(":");
+    if (colon === -1) continue;
+    headers.push({
+      name: line.slice(0, colon).trim(),
+      value: line.slice(colon + 1).trim(),
+    });
+  }
+
+  if (headers.length === 0) {
+    return { output: "", error: "No headers found. Paste raw HTTP headers (Name: value)." };
+  }
+
+  return {
+    output: [
+      `Headers: ${headers.length}`,
+      "",
+      ...headers.map((h) => `${h.name}: ${h.value}`),
+      "",
+      "JSON:",
+      JSON.stringify(Object.fromEntries(headers.map((h) => [h.name, h.value])), null, 2),
+    ].join("\n"),
+    debug: { message: `${headers.length} header(s)` },
+  };
+}
+
+export function parseContentType(input: string): TransformResult {
+  if (!input.trim()) return { output: "" };
+
+  const parts = input.trim().split(";");
+  const mime = parts[0].trim().toLowerCase();
+  const params: Record<string, string> = {};
+
+  for (const part of parts.slice(1)) {
+    const eq = part.indexOf("=");
+    if (eq === -1) continue;
+    params[part.slice(0, eq).trim().toLowerCase()] = part.slice(eq + 1).trim().replace(/^["']|["']$/g, "");
+  }
+
+  const [type, subtype] = mime.split("/");
+
+  return {
+    output: [
+      `MIME:     ${mime}`,
+      `Type:     ${type ?? "—"}`,
+      `Subtype:  ${subtype ?? "—"}`,
+      "",
+      ...(Object.keys(params).length
+        ? ["Parameters:", ...Object.entries(params).map(([k, v]) => `  ${k} = ${v}`)]
+        : ["Parameters: (none)"]),
+    ].join("\n"),
+  };
 }

@@ -20,6 +20,7 @@ import {
   QrCode,
   Regex,
   Replace,
+  Route,
   Shield,
   ShieldCheck,
   Sparkle,
@@ -95,6 +96,18 @@ const toolIconMap: Record<string, LucideIcon> = {
   "jwt-generator": KeyRound,
   "image-resizer": Image,
   "image-format-converter": Image,
+  "fetch-to-curl": Terminal,
+  "http-header-parser": Route,
+  "content-type-parser": Route,
+  "jsonpath-tester": Braces,
+  "json-schema-validator": Braces,
+  "json-to-json-schema": Braces,
+  "yaml-formatter": FileCode2,
+  "css-formatter": FileCode2,
+  "javascript-formatter": Code2,
+  "string-escaper": Type,
+  "number-base-converter": Hash,
+  "bcrypt-generator": Lock,
 };
 
 export function getToolIcon(slug: string): LucideIcon {

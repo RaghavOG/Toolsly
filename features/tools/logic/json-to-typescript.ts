@@ -27,15 +27,6 @@ function tsType(value: unknown): string {
   }
 }
 
-function toPascalCase(input: string): string {
-  return input
-    .replace(/[^a-zA-Z0-9]+/g, " ")
-    .trim()
-    .split(/\s+/)
-    .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-    .join("");
-}
-
 export function jsonToTypeScript(input: string, rootName = "Root"): TransformResult {
   if (!input.trim()) return { output: "" };
   try {
