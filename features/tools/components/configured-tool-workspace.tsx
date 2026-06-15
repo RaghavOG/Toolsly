@@ -82,6 +82,10 @@ import { convertUnit, UNIT_CATEGORIES, type UnitCategory } from "@/features/tool
 import { transformUnicode } from "@/features/tools/logic/unicode";
 import { convertColor, type ColorFormat } from "@/features/tools/logic/color-convert";
 import { transformLines, type LineSortMode } from "@/features/tools/logic/line-ops";
+import { typescriptToJsonSchema } from "@/features/tools/logic/typescript-schema";
+import { countCharacters } from "@/features/tools/logic/character-count";
+import { calculateDate, type DateCalcOp } from "@/features/tools/logic/date-calc";
+import { COMMON_TIMEZONES, convertTimezone } from "@/features/tools/logic/timezone";
 import { formatTimestampReport } from "@/features/tools/logic/timestamp";
 import { GeneratorToolWorkspace } from "@/components/tool-shell/generator-tool-workspace";
 import { SplitToolWorkspace } from "@/components/tool-shell/split-tool-workspace";
@@ -787,6 +791,79 @@ function NumberBaseConverterWorkspace({ tool }: { tool: ToolDefinition }) {
   );
 }
 
+function DateCalculatorWorkspace({ tool }: { tool: ToolDefinition }) {
+  const [op, setOp] = useState<DateCalcOp>("add-days");
+  const [amount, setAmount] = useState("7");
+  const ops: { id: DateCalcOp; label: string }[] = [
+    { id: "add-days", label: "+ Days" },
+    { id: "subtract-days", label: "− Days" },
+    { id: "add-weeks", label: "+ Weeks" },
+    { id: "diff-days", label: "Diff" },
+  ];
+
+  return (
+    <SplitToolWorkspace
+      tool={tool}
+      icon={<Calendar className="size-5" />}
+      breadcrumb={breadcrumb(tool)}
+      inputLabel={op === "diff-days" ? "Start date" : "Date"}
+      inputHint="YYYY-MM-DD or ISO date"
+      sampleInput={new Date().toISOString().slice(0, 10)}
+      initialSecondaryInput={op === "diff-days" ? new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10) : amount}
+      secondaryInput={op === "diff-days" ? { label: "End date", hint: "Second date" } : undefined}
+      transform={({ input, secondaryInput }) =>
+        op === "diff-days" ? calculateDate(input, secondaryInput, op) : calculateDate(input, amount, op)
+      }
+      runDeps={[op, amount]}
+      actionItems={ops.map((item) => ({
+        id: item.id,
+        label: item.label,
+        active: op === item.id,
+        onClick: () => setOp(item.id),
+      }))}
+      actionTrailing={
+        op !== "diff-days" ? (
+          <Input value={amount} onChange={(e) => setAmount(e.target.value)} className="h-8 w-16 text-xs" />
+        ) : null
+      }
+      primaryActionLabel="Calculate"
+    />
+  );
+}
+
+function TimezoneConverterWorkspace({ tool }: { tool: ToolDefinition }) {
+  const [fromZone, setFromZone] = useState("UTC");
+  const [toZone, setToZone] = useState("America/New_York");
+
+  return (
+    <SplitToolWorkspace
+      tool={tool}
+      icon={<Clock3 className="size-5" />}
+      breadcrumb={breadcrumb(tool)}
+      inputHint="Date/time to convert"
+      sampleInput={new Date().toISOString()}
+      transform={({ input }) => convertTimezone(input, fromZone, toZone)}
+      runDeps={[fromZone, toZone]}
+      actionTrailing={
+        <>
+          <select value={fromZone} onChange={(e) => setFromZone(e.target.value)} className="h-8 rounded-md border border-border bg-background px-2 text-xs">
+            {COMMON_TIMEZONES.map((z) => (
+              <option key={`from-${z}`} value={z}>{z}</option>
+            ))}
+          </select>
+          <span className="text-xs text-muted-foreground">→</span>
+          <select value={toZone} onChange={(e) => setToZone(e.target.value)} className="h-8 rounded-md border border-border bg-background px-2 text-xs">
+            {COMMON_TIMEZONES.map((z) => (
+              <option key={`to-${z}`} value={z}>{z}</option>
+            ))}
+          </select>
+        </>
+      }
+      primaryActionLabel="Convert"
+    />
+  );
+}
+
 export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
   switch (tool.slug) {
     case "base64":
@@ -1369,9 +1446,45 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
       );
 
     case "number-base-converter":
+      return <NumberBaseConverterWorkspace tool={tool} />;
+
+    case "json-diff-viewer":
+      return <JsonCompareWorkspace tool={tool} />;
+
+    case "typescript-to-json-schema":
       return (
-        <NumberBaseConverterWorkspace tool={tool} />
+        <SplitToolWorkspace
+          tool={tool}
+          icon={<Code2 className="size-5" />}
+          breadcrumb={breadcrumb(tool)}
+          inputHint="TypeScript interface or type"
+          inputLanguage="typescript"
+          sampleInput={'export interface User {\n  id: number;\n  name: string;\n  active?: boolean;\n}'}
+          transform={({ input }) => typescriptToJsonSchema(input)}
+          outputLanguage="json"
+          primaryActionLabel="Generate"
+          downloadFileName="schema.json"
+        />
       );
+
+    case "character-counter":
+      return (
+        <SplitToolWorkspace
+          tool={tool}
+          icon={<Type className="size-5" />}
+          breadcrumb={breadcrumb(tool)}
+          inputHint="Text to analyze"
+          sampleInput="Toolsly — local-first developer utilities."
+          transform={({ input }) => countCharacters(input)}
+          primaryActionLabel="Count"
+        />
+      );
+
+    case "timezone-converter":
+      return <TimezoneConverterWorkspace tool={tool} />;
+
+    case "date-calculator":
+      return <DateCalculatorWorkspace tool={tool} />;
 
     default:
       return (

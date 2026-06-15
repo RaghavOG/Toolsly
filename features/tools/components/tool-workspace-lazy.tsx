@@ -89,6 +89,38 @@ const BcryptGeneratorWorkspace = dynamic(
   { loading: WorkspaceSkeleton, ssr: false },
 );
 
+const SecureNotesWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/secure-notes-workspace").then((mod) => ({
+      default: mod.SecureNotesWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const RestRequestBuilderWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/rest-request-builder-workspace").then((mod) => ({
+      default: mod.RestRequestBuilderWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const TimerWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/timer-workspace").then((mod) => ({
+      default: mod.TimerWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const ChecklistWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/checklist-workspace").then((mod) => ({
+      default: mod.ChecklistWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
 const ConfiguredToolWorkspace = dynamic(
   () =>
     import("@/features/tools/components/configured-tool-workspace").then((mod) => ({
@@ -124,6 +156,24 @@ export function ToolWorkspaceLazy({ tool }: { tool: ToolDefinition }) {
   }
   if (tool.slug === "bcrypt-generator") {
     return <BcryptGeneratorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "rest-request-builder") {
+    return <RestRequestBuilderWorkspace tool={tool} />;
+  }
+  if (tool.slug === "webhook-tester") {
+    return <RestRequestBuilderWorkspace tool={tool} mode="webhook" />;
+  }
+  if (tool.slug === "secure-notes") {
+    return <SecureNotesWorkspace tool={tool} />;
+  }
+  if (tool.slug === "countdown-timer") {
+    return <TimerWorkspace tool={tool} defaultSeconds={300} />;
+  }
+  if (tool.slug === "pomodoro-timer") {
+    return <TimerWorkspace tool={tool} defaultSeconds={1500} pomodoro />;
+  }
+  if (tool.slug === "checklist-tool") {
+    return <ChecklistWorkspace tool={tool} />;
   }
   if (WORKSPACE_TOOL_SLUGS.has(tool.slug)) {
     return <ConfiguredToolWorkspace tool={tool} />;

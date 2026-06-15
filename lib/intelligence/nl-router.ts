@@ -76,6 +76,17 @@ const NL_PATTERNS: { pattern: RegExp; slug: string; label: string }[] = [
   { pattern: /escape\s+string|unescape\s+string|js\s+string/i, slug: "string-escaper", label: "String Escape" },
   { pattern: /binary\s+to\s+hex|hex\s+to\s+decimal|base\s+convert/i, slug: "number-base-converter", label: "Base Converter" },
   { pattern: /bcrypt/i, slug: "bcrypt-generator", label: "Bcrypt Generator" },
+  { pattern: /json\s+diff/i, slug: "json-diff-viewer", label: "JSON Diff" },
+  { pattern: /typescript\s+to\s+schema|ts\s+to\s+json\s+schema/i, slug: "typescript-to-json-schema", label: "TS to Schema" },
+  { pattern: /rest\s+request|api\s+builder/i, slug: "rest-request-builder", label: "REST Builder" },
+  { pattern: /webhook/i, slug: "webhook-tester", label: "Webhook Tester" },
+  { pattern: /character\s+count|char\s+count/i, slug: "character-counter", label: "Character Counter" },
+  { pattern: /secure\s+notes|private\s+notes/i, slug: "secure-notes", label: "Secure Notes" },
+  { pattern: /timezone|time\s+zone/i, slug: "timezone-converter", label: "Timezone Converter" },
+  { pattern: /date\s+calculat|add\s+days/i, slug: "date-calculator", label: "Date Calculator" },
+  { pattern: /countdown\s+timer/i, slug: "countdown-timer", label: "Countdown Timer" },
+  { pattern: /pomodoro/i, slug: "pomodoro-timer", label: "Pomodoro" },
+  { pattern: /checklist|todo\s+list/i, slug: "checklist-tool", label: "Checklist" },
 ];
 
 export function looksLikeNaturalLanguage(text: string): boolean {
