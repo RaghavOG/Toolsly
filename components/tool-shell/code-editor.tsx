@@ -1,9 +1,15 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useRef } from "react";
+import { useCallback, useEffect, useRef } from "react";
 import type { editor } from "monaco-editor";
-import { TOOLSLY_MONACO_THEME, toolslyMonacoTheme } from "@/lib/editor/monaco-theme";
+import { useTheme } from "@/components/theme/theme-provider";
+import {
+  TOOLSLY_MONACO_THEME_DARK,
+  TOOLSLY_MONACO_THEME_LIGHT,
+  toolslyMonacoThemeDark,
+  toolslyMonacoThemeLight,
+} from "@/lib/editor/monaco-theme";
 import { cn } from "@/lib/utils";
 
 const MonacoEditor = dynamic(() => import("@monaco-editor/react"), { ssr: false });
@@ -23,15 +29,26 @@ type CodeEditorProps = {
   onCursorChange?: (position: CursorPosition) => void;
   onMount?: (editorInstance: editor.IStandaloneCodeEditor) => void;
   minimap?: boolean;
+  /** Tint the editor chrome — dev tools get more personality */
+  accent?: "default" | "cyan" | "violet" | "emerald" | "amber";
 };
 
-let themeRegistered = false;
+let themesRegistered = false;
 
-function registerTheme(monaco: typeof import("monaco-editor")) {
-  if (themeRegistered) return;
-  monaco.editor.defineTheme(TOOLSLY_MONACO_THEME, toolslyMonacoTheme);
-  themeRegistered = true;
+function registerThemes(monaco: typeof import("monaco-editor")) {
+  if (themesRegistered) return;
+  monaco.editor.defineTheme(TOOLSLY_MONACO_THEME_DARK, toolslyMonacoThemeDark);
+  monaco.editor.defineTheme(TOOLSLY_MONACO_THEME_LIGHT, toolslyMonacoThemeLight);
+  themesRegistered = true;
 }
+
+const accentBorder: Record<NonNullable<CodeEditorProps["accent"]>, string> = {
+  default: "border-border",
+  cyan: "border-cyan-500/30",
+  violet: "border-violet-500/30",
+  emerald: "border-emerald-500/30",
+  amber: "border-amber-500/30",
+};
 
 export function CodeEditor({
   value,
@@ -43,14 +60,17 @@ export function CodeEditor({
   onCursorChange,
   onMount,
   minimap = false,
+  accent = "default",
 }: CodeEditorProps) {
+  const { resolvedTheme } = useTheme();
   const editorRef = useRef<editor.IStandaloneCodeEditor | null>(null);
+  const monacoTheme = resolvedTheme === "dark" ? TOOLSLY_MONACO_THEME_DARK : TOOLSLY_MONACO_THEME_LIGHT;
 
   const handleMount = useCallback(
     (editorInstance: editor.IStandaloneCodeEditor, monaco: typeof import("monaco-editor")) => {
       editorRef.current = editorInstance;
-      registerTheme(monaco);
-      monaco.editor.setTheme(TOOLSLY_MONACO_THEME);
+      registerThemes(monaco);
+      monaco.editor.setTheme(monacoTheme);
 
       editorInstance.updateOptions({
         minimap: { enabled: minimap, scale: 1, maxColumn: 80 },
@@ -67,6 +87,7 @@ export function CodeEditor({
         wordWrap: wordWrap ? "on" : "off",
         readOnly,
         automaticLayout: true,
+        colorDecorators: true,
       });
 
       editorInstance.onDidChangeCursorPosition((event) => {
@@ -78,16 +99,30 @@ export function CodeEditor({
 
       onMount?.(editorInstance);
     },
-    [minimap, onCursorChange, onMount, readOnly, wordWrap],
+    [minimap, monacoTheme, onCursorChange, onMount, readOnly, wordWrap],
   );
 
+  useEffect(() => {
+    if (!editorRef.current) return;
+    import("monaco-editor").then((monaco) => {
+      registerThemes(monaco);
+      monaco.editor.setTheme(monacoTheme);
+    });
+  }, [monacoTheme]);
+
   return (
-    <div className={cn("h-full min-h-[320px] overflow-hidden rounded-md border border-border bg-card", className)}>
+    <div
+      className={cn(
+        "h-full min-h-[320px] overflow-hidden rounded-lg border bg-card shadow-sm",
+        accentBorder[accent],
+        className,
+      )}
+    >
       <MonacoEditor
         height="100%"
         language={language}
         value={value}
-        theme={TOOLSLY_MONACO_THEME}
+        theme={monacoTheme}
         onChange={(next) => onChange?.(next ?? "")}
         onMount={handleMount}
         loading={

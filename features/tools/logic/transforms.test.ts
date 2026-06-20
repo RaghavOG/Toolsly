@@ -44,8 +44,8 @@ describe("decodeJwt", () => {
   });
 
   it("rejects malformed tokens", () => {
-    expect(decodeJwt("a.b").error).toBe("Invalid JWT format.");
-    expect(decodeJwt("not.a.jwt").error).toBe("Failed to decode JWT.");
+    expect(decodeJwt("a.b").error).toMatch(/Invalid JWT/);
+    expect(decodeJwt("not.a.jwt").error).toMatch(/Failed to decode JWT/);
   });
 });
 

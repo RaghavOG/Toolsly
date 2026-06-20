@@ -10,7 +10,6 @@ import { useToolKeyboard } from "@/features/tools/hooks/use-tool-keyboard";
 import { StatusBar } from "@/components/tool-shell/status-bar";
 import { ToolLayout } from "@/components/tool-shell/tool-layout";
 import { ToolToolbar } from "@/components/tool-shell/tool-toolbar";
-import { ActionBar } from "@/components/tool-shell/action-bar";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
@@ -27,6 +26,16 @@ type GeneratorToolWorkspaceProps = {
   autoGenerateOnMount?: boolean;
   outputLabel?: string;
   emptyHint?: string;
+  renderOutput?: (value: string) => ReactNode;
+  /** Accent stripe on the output card */
+  accent?: "indigo" | "emerald" | "amber" | "rose";
+};
+
+const accentRing: Record<NonNullable<GeneratorToolWorkspaceProps["accent"]>, string> = {
+  indigo: "border-indigo-500/25 from-indigo-500/5",
+  emerald: "border-emerald-500/25 from-emerald-500/5",
+  amber: "border-amber-500/25 from-amber-500/5",
+  rose: "border-rose-500/25 from-rose-500/5",
 };
 
 export function GeneratorToolWorkspace({
@@ -39,6 +48,8 @@ export function GeneratorToolWorkspace({
   autoGenerateOnMount = false,
   outputLabel = "Generated value",
   emptyHint = "Click Generate to create a value",
+  renderOutput,
+  accent = "indigo",
 }: GeneratorToolWorkspaceProps) {
   const autoCopy = useAutoCopy();
   const [output, setOutput] = useState("");
@@ -107,37 +118,6 @@ export function GeneratorToolWorkspace({
                 <Eraser className="size-3.5" />
                 Clear
               </Button>
-              <Button size="sm" onClick={runGenerate}>
-                <RefreshCw className="size-3.5" />
-                {primaryActionLabel}
-              </Button>
-            </>
-          }
-        />
-      }
-      actionBar={
-        <ActionBar
-          items={[
-            {
-              id: "generate",
-              label: primaryActionLabel,
-              active: true,
-              onClick: runGenerate,
-            },
-          ]}
-          trailing={
-            <>
-              <div className="flex items-center gap-2">
-                <Switch
-                  id={`auto-copy-${tool.slug}`}
-                  checked={autoCopy}
-                  onCheckedChange={(v) => setAutoCopy(v === true)}
-                />
-                <Label htmlFor={`auto-copy-${tool.slug}`} className="text-xs font-normal text-muted-foreground">
-                  Auto-copy
-                </Label>
-              </div>
-              {actionTrailing}
             </>
           }
         />
@@ -156,49 +136,67 @@ export function GeneratorToolWorkspace({
       }
     >
       <div className="mx-auto w-full max-w-3xl">
-        <section className="overflow-hidden rounded-md border border-border bg-card">
-          <header className="flex items-center justify-between border-b border-border px-4 py-2.5">
+        <section
+          className={cn(
+            "overflow-hidden rounded-xl border bg-gradient-to-b to-card shadow-md",
+            accentRing[accent],
+          )}
+        >
+          <header className="flex items-center justify-between border-b border-border/60 px-4 py-2.5">
             <div className="flex items-center gap-2">
               <h3 className="text-sm font-medium text-foreground">Output</h3>
               <span className="rounded-md bg-muted/60 px-2 py-0.5 text-xs text-muted-foreground">
                 {output ? outputLabel : "Empty"}
               </span>
             </div>
-            {output ? (
-              <Button variant="ghost" size="sm" onClick={copyOutput}>
-                <Copy className="size-3.5" />
-                Copy
-              </Button>
-            ) : null}
           </header>
 
-          <button
-            type="button"
-            onClick={() => (output ? void copyOutput() : runGenerate())}
+          <div
             className={cn(
-              "flex w-full min-h-[min(40vh,280px)] flex-col items-center justify-center gap-3 px-6 py-12 text-center transition-colors",
-              output
-                ? "cursor-pointer hover:bg-muted/20"
-                : "cursor-pointer hover:bg-muted/10",
+              "flex min-h-[min(36vh,260px)] flex-col items-center justify-center gap-3 px-6 py-10 text-center",
+              output && "cursor-pointer hover:bg-muted/10",
             )}
+            onClick={() => output && void copyOutput()}
+            onKeyDown={(e) => e.key === "Enter" && output && void copyOutput()}
+            role={output ? "button" : undefined}
+            tabIndex={output ? 0 : undefined}
           >
             {output ? (
               <>
-                <p className="break-all font-mono text-xl leading-relaxed text-accent sm:text-2xl">
-                  {output}
-                </p>
+                {renderOutput ? (
+                  renderOutput(output)
+                ) : (
+                  <p className="break-all font-mono text-xl leading-relaxed text-foreground sm:text-2xl">{output}</p>
+                )}
                 <p className="text-xs text-muted-foreground">Click to copy</p>
               </>
             ) : (
               <>
-                <RefreshCw className="size-8 text-muted-foreground/50" />
+                <RefreshCw className="size-8 text-muted-foreground/40" />
                 <p className="text-sm text-muted-foreground">{emptyHint}</p>
-                <span className="rounded-md bg-accent px-4 py-2 text-sm font-medium text-primary-foreground">
-                  {primaryActionLabel}
-                </span>
               </>
             )}
-          </button>
+          </div>
+
+          <footer className="flex flex-col gap-3 border-t border-border/60 bg-card/90 px-4 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex flex-wrap items-center gap-3">
+              <div className="flex items-center gap-2">
+                <Switch
+                  id={`auto-copy-${tool.slug}`}
+                  checked={autoCopy}
+                  onCheckedChange={(v) => setAutoCopy(v === true)}
+                />
+                <Label htmlFor={`auto-copy-${tool.slug}`} className="text-xs font-normal text-muted-foreground">
+                  Auto-copy
+                </Label>
+              </div>
+              {actionTrailing}
+            </div>
+            <Button size="lg" onClick={runGenerate} className="gap-2 shadow-sm">
+              <RefreshCw className="size-4" />
+              {primaryActionLabel}
+            </Button>
+          </footer>
         </section>
       </div>
     </ToolLayout>

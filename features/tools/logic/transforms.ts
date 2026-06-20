@@ -1,4 +1,5 @@
 import { beautifyJson } from "@/features/tools/logic/json-ops";
+import { decodeJwtStructured, parseJwt } from "@/features/tools/logic/jwt-decode";
 
 export type TransformResult = {
   output: string;
@@ -60,51 +61,27 @@ function positionToLineColumn(text: string, position: number): { line: number; c
 }
 
 export function decodeJwt(input: string): TransformResult {
-  if (!input.trim()) return { output: "" };
-  try {
-    const parts = input.trim().split(".");
-    if (parts.length !== 3) return { output: "", error: "Invalid JWT format." };
+  const result = decodeJwtStructured(input);
+  if (result.error) return { output: "", error: result.error };
 
-    const decodePart = (part: string) => {
-      const padded = part.replace(/-/g, "+").replace(/_/g, "/");
-      const json = atob(padded.padEnd(padded.length + ((4 - (padded.length % 4)) % 4), "="));
-      return JSON.parse(json) as Record<string, unknown>;
-    };
-
-    const header = decodePart(parts[0]);
-    const payload = decodePart(parts[1]);
-
-    const explainLines: string[] = [];
-    if (payload.exp) {
-      explainLines.push(`Expires: ${new Date(Number(payload.exp) * 1000).toISOString()}`);
+  const parsed = parseJwt(input);
+  const explainLines: string[] = [];
+  if (parsed.data) {
+    for (const claim of parsed.data.timeClaims) {
+      explainLines.push(`${claim.label}: ${claim.friendly}`);
+      explainLines.push(`  → ${claim.relative}`);
     }
-    if (payload.iat) {
-      explainLines.push(`Issued: ${new Date(Number(payload.iat) * 1000).toISOString()}`);
+    for (const claim of parsed.data.standardClaims) {
+      explainLines.push(`${claim.key}: ${claim.value}`);
     }
-    if (payload.sub) explainLines.push(`Subject: ${payload.sub}`);
-    if (payload.iss) explainLines.push(`Issuer: ${payload.iss}`);
-
-    return {
-      output: [
-        "=== HEADER ===",
-        JSON.stringify(header, null, 2),
-        "",
-        "=== PAYLOAD ===",
-        JSON.stringify(payload, null, 2),
-        "",
-        "=== SIGNATURE ===",
-        parts[2],
-        explainLines.length ? `\n=== QUICK READ ===\n${explainLines.join("\n")}` : "",
-      ]
-        .filter(Boolean)
-        .join("\n"),
-      debug: explainLines.length
-        ? { message: "JWT payload summary", details: explainLines }
-        : undefined,
-    };
-  } catch {
-    return { output: "", error: "Failed to decode JWT." };
   }
+
+  return {
+    output: result.output,
+    debug: explainLines.length
+      ? { message: "JWT claims", details: explainLines }
+      : undefined,
+  };
 }
 
 export function testRegex(pattern: string, text: string, debug = false): TransformResult {

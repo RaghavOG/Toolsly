@@ -17,7 +17,6 @@ import {
   KeyRound,
   Link2,
   ListOrdered,
-  Lock,
   Palette,
   Regex,
   Replace,
@@ -35,14 +34,10 @@ import type { ToolDefinition } from "@/features/tools/types";
 import { toolCategoryMap } from "@/features/tools/registry";
 import {
   countWords,
-  decodeJwt,
   explainRegexLocally,
-  isFullUrl,
   parseCsv,
-  parseUrl,
   testRegex,
   transformBase64,
-  transformUrl,
 } from "@/features/tools/logic/transforms";
 import { compareJson, minifyJson, validateJsonReport } from "@/features/tools/logic/json-ops";
 import { jsonToTypeScript } from "@/features/tools/logic/json-to-typescript";
@@ -99,12 +94,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { generatePassword, generateUlid, generateUuid } from "@/features/tools/logic/generators";
+import { generateUlid, generateUuid } from "@/features/tools/logic/generators";
 import { explainWithAi } from "@/lib/intelligence/explain-output";
 import { hasOpenAiConfigured } from "@/lib/storage/openai-settings";
-
-const SAMPLE_JWT =
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c";
 
 const SAMPLE_CSV = `name,email,role
 Alice,alice@example.com,admin
@@ -324,37 +316,6 @@ function LoremIpsumWorkspace({ tool }: { tool: ToolDefinition }) {
   );
 }
 
-function PasswordGeneratorWorkspace({ tool }: { tool: ToolDefinition }) {
-  const [length, setLength] = useState(16);
-
-  return (
-    <GeneratorToolWorkspace
-      tool={tool}
-      icon={<Lock className="size-5" />}
-      breadcrumb={breadcrumb(tool)}
-      generate={() => generatePassword(length)}
-      autoGenerateOnMount
-      outputLabel={`${length} characters`}
-      emptyHint="Click Generate to create a secure password"
-      actionTrailing={
-        <DropdownMenu>
-          <DropdownMenuTrigger>
-            <Button variant="outline" size="sm">
-              Length: {length}
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            {[8, 12, 16, 24, 32, 48].map((n) => (
-              <DropdownMenuItem key={n} onClick={() => setLength(n)}>
-                {n} characters
-              </DropdownMenuItem>
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-      }
-    />
-  );
-}
 
 function TokenGeneratorWorkspace({ tool }: { tool: ToolDefinition }) {
   const [length, setLength] = useState(32);
@@ -880,55 +841,7 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
         />
       );
 
-    case "url-encode":
-      return (
-        <SplitToolWorkspace
-          tool={tool}
-          icon={<Link2 className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          inputHint="URL or component"
-          sampleInput="hello world & special=chars"
-          transform={({ input, mode }) =>
-            isFullUrl(input) ? parseUrl(input) : transformUrl(input, mode)
-          }
-          modeToggle={{ show: (input) => !isFullUrl(input) }}
-          supportsExplain
-          onExplain={async (_ctx, _output, result) => result.debug?.details?.join("\n") ?? null}
-          primaryActionLabel="Transform"
-        />
-      );
-
-    case "jwt-decoder":
-      return (
-        <SplitToolWorkspace
-          tool={tool}
-          icon={<KeyRound className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          inputHint="Paste JWT token"
-          sampleInput={SAMPLE_JWT}
-          inputLanguage="plaintext"
-          outputLanguage="plaintext"
-          transform={({ input }) => decodeJwt(input)}
-          supportsExplain
-          onExplain={async (_ctx, output, result) => {
-            if (hasOpenAiConfigured()) {
-              const ai = await explainWithAi("JWT token", `Explain this JWT in plain English:\n${output}`);
-              return ai ?? result.debug?.details?.join("\n") ?? null;
-            }
-            return result.debug?.details?.join("\n") ?? "Add an OpenAI key for full JWT explanation.";
-          }}
-          primaryActionLabel="Decode"
-          statusRight={({ error, output }) => [
-            {
-              label: "Status",
-              value: error ? "Invalid token" : output ? "Decoded ✓" : "Waiting",
-              tone: error ? "error" : output ? "success" : "muted",
-            },
-          ]}
-        />
-      );
-
-    case "csv-viewer":
+    case "uuid-generator":
       return (
         <SplitToolWorkspace
           tool={tool}
@@ -1017,9 +930,6 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
           emptyHint="Click Generate — or press the button below"
         />
       );
-
-    case "password-generator":
-      return <PasswordGeneratorWorkspace tool={tool} />;
 
     case "json-validator":
       return <JsonValidatorWorkspace tool={tool} />;

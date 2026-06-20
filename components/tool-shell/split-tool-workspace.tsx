@@ -68,6 +68,14 @@ export type SplitToolWorkspaceProps = {
   downloadFileName?: string;
   /** Extra values that should trigger a re-run when changed (e.g. toggle options). */
   runDeps?: unknown[];
+  /** Editor chrome accent — defaults from tool category */
+  editorAccent?: "default" | "cyan" | "violet" | "emerald" | "amber";
+  /** Custom output panel — when set, replaces the default read-only editor */
+  renderOutput?: (ctx: {
+    output: string;
+    error?: string;
+    result: TransformResult;
+  }) => ReactNode;
 };
 
 function DebugPanel({ debug }: { debug: DebugInfo }) {
@@ -112,7 +120,17 @@ export function SplitToolWorkspace({
   outputPanelActions,
   downloadFileName,
   runDeps,
+  editorAccent: editorAccentProp,
+  renderOutput,
 }: SplitToolWorkspaceProps) {
+  const categoryAccent: Record<string, "cyan" | "violet" | "emerald" | "amber"> = {
+    developer: "cyan",
+    encoding: "violet",
+    text: "emerald",
+    security: "amber",
+    productivity: "emerald",
+  };
+  const editorAccent = editorAccentProp ?? categoryAccent[tool.category] ?? "cyan";
   const { input: pendingInput, mode: pendingMode } = usePendingToolInput(tool.slug);
   const autoCopy = useAutoCopy();
   const prefs = useEditorPreferences();
@@ -346,6 +364,7 @@ export function SplitToolWorkspace({
                 onChange={setInput}
                 language={inputLanguage}
                 wordWrap={prefs.wrapLines}
+                accent={editorAccent}
                 onCursorChange={setInputCursor}
               />
             </EditorPanel>
@@ -387,14 +406,19 @@ export function SplitToolWorkspace({
                 <p className="whitespace-pre-wrap">{explanation}</p>
               </div>
             ) : null}
-            <CodeEditor
-              value={outputText}
-              readOnly
-              language={outputLanguage}
-              wordWrap={prefs.wrapLines}
-              onCursorChange={setOutputCursor}
-              className={cn(error && "ring-1 ring-destructive/40")}
-            />
+            {renderOutput && !error ? (
+              renderOutput({ output, error, result: { output, error, debug } })
+            ) : (
+              <CodeEditor
+                value={outputText}
+                readOnly
+                language={outputLanguage}
+                wordWrap={prefs.wrapLines}
+                accent={editorAccent === "cyan" ? "emerald" : editorAccent}
+                onCursorChange={setOutputCursor}
+                className={cn(error && "ring-1 ring-destructive/40")}
+              />
+            )}
           </EditorPanel>
         }
       />

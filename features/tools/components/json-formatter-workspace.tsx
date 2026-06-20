@@ -335,6 +335,7 @@ export function JsonFormatterWorkspace({ tool }: JsonFormatterWorkspaceProps) {
               language="json"
               wordWrap={prefs.wrapLines}
               minimap={false}
+              accent="cyan"
               onCursorChange={setInputCursor}
             />
           </EditorPanel>
@@ -372,6 +373,7 @@ export function JsonFormatterWorkspace({ tool }: JsonFormatterWorkspaceProps) {
               language="json"
               wordWrap={prefs.wrapLines}
               minimap={false}
+              accent="emerald"
               onCursorChange={setOutputCursor}
               className={cn(!validation.valid && output === "" && "ring-1 ring-destructive/40")}
             />

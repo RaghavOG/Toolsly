@@ -121,6 +121,30 @@ const ChecklistWorkspace = dynamic(
   { loading: WorkspaceSkeleton, ssr: false },
 );
 
+const JwtDecoderWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/jwt-decoder-workspace").then((mod) => ({
+      default: mod.JwtDecoderWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const UrlEncodeWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/url-encode-workspace").then((mod) => ({
+      default: mod.UrlEncodeWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const PasswordGeneratorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/password-generator-workspace").then((mod) => ({
+      default: mod.PasswordGeneratorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
 const ConfiguredToolWorkspace = dynamic(
   () =>
     import("@/features/tools/components/configured-tool-workspace").then((mod) => ({
@@ -171,6 +195,15 @@ export function ToolWorkspaceLazy({ tool }: { tool: ToolDefinition }) {
   }
   if (tool.slug === "pomodoro-timer") {
     return <TimerWorkspace tool={tool} defaultSeconds={1500} pomodoro />;
+  }
+  if (tool.slug === "jwt-decoder") {
+    return <JwtDecoderWorkspace tool={tool} />;
+  }
+  if (tool.slug === "url-encode") {
+    return <UrlEncodeWorkspace tool={tool} />;
+  }
+  if (tool.slug === "password-generator") {
+    return <PasswordGeneratorWorkspace tool={tool} />;
   }
   if (tool.slug === "checklist-tool") {
     return <ChecklistWorkspace tool={tool} />;
