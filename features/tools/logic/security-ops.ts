@@ -15,15 +15,26 @@ const COMMON_PASSWORDS = new Set([
   "monkey",
 ]);
 
-export function analyzePasswordStrength(password: string): TransformResult {
-  if (!password) return { output: "" };
+export type PasswordStrengthAnalysis = {
+  score: StrengthScore;
+  label: string;
+  feedback: string[];
+  length: number;
+  variety: number;
+  hasLower: boolean;
+  hasUpper: boolean;
+  hasDigit: boolean;
+  hasSymbol: boolean;
+};
+
+export function analyzePasswordStrengthDetailed(password: string): PasswordStrengthAnalysis | null {
+  if (!password) return null;
 
   const feedback: string[] = [];
   let score = 0;
 
   if (password.length >= 8) score++;
   else feedback.push("Use at least 8 characters.");
-
   if (password.length >= 12) score++;
   else if (password.length >= 8) feedback.push("12+ characters is stronger.");
 
@@ -35,14 +46,12 @@ export function analyzePasswordStrength(password: string): TransformResult {
 
   if (variety >= 3) score++;
   else feedback.push("Mix uppercase, lowercase, numbers, and symbols.");
-
   if (variety === 4 && password.length >= 16) score++;
 
   if (COMMON_PASSWORDS.has(password.toLowerCase())) {
     score = 0;
     feedback.unshift("This is a commonly used password.");
   }
-
   if (/(.)\1{2,}/.test(password)) feedback.push("Avoid repeated characters.");
   if (/^[a-z]+$/i.test(password)) feedback.push("Add numbers or symbols.");
 
@@ -55,22 +64,39 @@ export function analyzePasswordStrength(password: string): TransformResult {
     4: "Very strong",
   };
 
-  const bar = "█".repeat(clamped) + "░".repeat(4 - clamped);
+  return {
+    score: clamped,
+    label: labels[clamped],
+    feedback,
+    length: password.length,
+    variety,
+    hasLower,
+    hasUpper,
+    hasDigit,
+    hasSymbol,
+  };
+}
+
+export function analyzePasswordStrength(password: string): TransformResult {
+  const analysis = analyzePasswordStrengthDetailed(password);
+  if (!analysis) return { output: "" };
+
+  const bar = "█".repeat(analysis.score) + "░".repeat(4 - analysis.score);
 
   return {
     output: [
-      `Strength: ${labels[clamped]} (${clamped}/4)`,
+      `Strength: ${analysis.label} (${analysis.score}/4)`,
       `[${bar}]`,
       "",
-      `Length: ${password.length}`,
-      `Character types: ${variety}/4 (lower, upper, digit, symbol)`,
+      `Length: ${analysis.length}`,
+      `Character types: ${analysis.variety}/4 (lower, upper, digit, symbol)`,
       "",
-      feedback.length ? "Suggestions:" : "Looks good!",
-      ...feedback.map((line) => `• ${line}`),
+      analysis.feedback.length ? "Suggestions:" : "Looks good!",
+      ...analysis.feedback.map((line) => `• ${line}`),
     ].join("\n"),
     debug: {
-      message: labels[clamped],
-      details: [`Score: ${clamped}/4`, `Length: ${password.length}`],
+      message: analysis.label,
+      details: [`Score: ${analysis.score}/4`, `Length: ${analysis.length}`],
     },
   };
 }

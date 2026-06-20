@@ -50,6 +50,64 @@ const MIME_TYPES: Record<string, string> = {
   wasm: "application/wasm",
 };
 
+export const COMMON_MIME_EXTENSIONS = Object.keys(MIME_TYPES);
+
+export type MimeLookupResult = {
+  extension?: string;
+  mime?: string;
+  matches?: { extension: string; mime: string }[];
+};
+
+export function lookupMimeStructured(input: string): { data?: MimeLookupResult; error?: string } {
+  const trimmed = input.trim().toLowerCase().replace(/^\./, "");
+  if (!trimmed) return {};
+
+  if (trimmed.includes("/")) {
+    const ext = Object.entries(MIME_TYPES).find(([, mime]) => mime === trimmed)?.[0];
+    return ext
+      ? { data: { extension: ext, mime: trimmed } }
+      : { data: { mime: trimmed } };
+  }
+
+  const mime = MIME_TYPES[trimmed];
+  if (mime) return { data: { extension: trimmed, mime } };
+
+  const matches = Object.entries(MIME_TYPES)
+    .filter(([, m]) => m.includes(trimmed))
+    .map(([extension, m]) => ({ extension, mime: m }));
+
+  return matches.length
+    ? { data: { matches } }
+    : { error: "Unknown extension. Try: json, png, pdf, svg, etc." };
+}
+
+export type UserAgentInfo = {
+  browser: string;
+  os: string;
+  mobile: boolean;
+  raw: string;
+};
+
+export function parseUserAgentStructured(input: string): UserAgentInfo | null {
+  if (!input.trim()) return null;
+  const ua = input.trim();
+  const browser =
+    ua.match(/Edg\/([\d.]+)/)?.[0]?.replace("Edg/", "Edge ") ??
+    ua.match(/Chrome\/([\d.]+)/)?.[0]?.replace("Chrome/", "Chrome ") ??
+    ua.match(/Firefox\/([\d.]+)/)?.[0]?.replace("Firefox/", "Firefox ") ??
+    ua.match(/Version\/([\d.]+).*Safari/)?.[0] ??
+    "Unknown";
+  const os =
+    ua.includes("Windows NT 10") ? "Windows 10/11" :
+    ua.includes("Windows") ? "Windows" :
+    ua.includes("Mac OS X") ? "macOS" :
+    ua.includes("Android") ? "Android" :
+    ua.includes("iPhone") || ua.includes("iPad") ? "iOS" :
+    ua.includes("Linux") ? "Linux" : "Unknown";
+
+  return { browser, os, mobile: /Mobile|Android|iPhone|iPad/i.test(ua), raw: ua };
+}
+
 export function lookupHttpStatus(input: string): TransformResult {
   const trimmed = input.trim();
   if (!trimmed) return { output: "" };
@@ -94,34 +152,16 @@ export function lookupMimeType(input: string): TransformResult {
 }
 
 export function parseUserAgent(input: string): TransformResult {
-  if (!input.trim()) return { output: "" };
-  const ua = input.trim();
-
-  const browser =
-    ua.match(/Edg\/([\d.]+)/)?.[0]?.replace("Edg/", "Edge ") ??
-    ua.match(/Chrome\/([\d.]+)/)?.[0]?.replace("Chrome/", "Chrome ") ??
-    ua.match(/Firefox\/([\d.]+)/)?.[0]?.replace("Firefox/", "Firefox ") ??
-    ua.match(/Version\/([\d.]+).*Safari/)?.[0] ??
-    "Unknown";
-
-  const os =
-    ua.includes("Windows NT 10") ? "Windows 10/11" :
-    ua.includes("Windows") ? "Windows" :
-    ua.includes("Mac OS X") ? "macOS" :
-    ua.includes("Android") ? "Android" :
-    ua.includes("iPhone") || ua.includes("iPad") ? "iOS" :
-    ua.includes("Linux") ? "Linux" : "Unknown";
-
-  const mobile = /Mobile|Android|iPhone|iPad/i.test(ua);
-
+  const info = parseUserAgentStructured(input);
+  if (!info) return { output: "" };
   return {
     output: [
-      `Browser:  ${browser}`,
-      `OS:       ${os}`,
-      `Mobile:   ${mobile ? "Yes" : "No"}`,
+      `Browser:  ${info.browser}`,
+      `OS:       ${info.os}`,
+      `Mobile:   ${info.mobile ? "Yes" : "No"}`,
       "",
       "Raw:",
-      ua,
+      info.raw,
     ].join("\n"),
   };
 }

@@ -19,7 +19,6 @@ import {
   ListOrdered,
   Replace,
   Route,
-  ShieldCheck,
   Sparkle,
   Table2,
   Terminal,
@@ -31,11 +30,10 @@ import {
 import type { ToolDefinition } from "@/features/tools/types";
 import { toolCategoryMap } from "@/features/tools/registry";
 import { parseCsv } from "@/features/tools/logic/transforms";
-import { compareJson, minifyJson, validateJsonReport } from "@/features/tools/logic/json-ops";
+import { compareJson, minifyJson } from "@/features/tools/logic/json-ops";
 import { jsonToTypeScript } from "@/features/tools/logic/json-to-typescript";
 import { diffText } from "@/features/tools/logic/text-diff";
 import { formatHtml, formatSql, formatXml } from "@/features/tools/logic/formatters";
-import { lookupMimeType, parseUserAgent } from "@/features/tools/logic/web-info";
 import { buildQueryParams, buildUtmUrl, curlToFetch, fetchToCurl, parseContentType, parseHttpHeaders } from "@/features/tools/logic/network-tools";
 import { jsonToJsonSchema, testJsonPath } from "@/features/tools/logic/jsonpath";
 import { validateJsonSchema } from "@/features/tools/logic/json-schema";
@@ -51,13 +49,10 @@ import { generateFakeData } from "@/features/tools/logic/fake-data";
 import {
   convertCase,
   generateLorem,
-  generateSlug,
-  transformHtmlEntity,
   type CaseMode,
 } from "@/features/tools/logic/text-transforms";
 import { csvToJson, jsonToCsv } from "@/features/tools/logic/csv-json";
 import {
-  analyzePasswordStrength,
   generateRandomNumber,
   generateRandomString,
   generateSecureToken,
@@ -65,7 +60,6 @@ import {
 } from "@/features/tools/logic/security-ops";
 import { cleanText, findReplaceText, type TextCleanMode } from "@/features/tools/logic/text-cleanup";
 import { convertUnit, UNIT_CATEGORIES, type UnitCategory } from "@/features/tools/logic/unit-convert";
-import { transformUnicode } from "@/features/tools/logic/unicode";
 import { transformLines, type LineSortMode } from "@/features/tools/logic/line-ops";
 import { typescriptToJsonSchema } from "@/features/tools/logic/typescript-schema";
 import { calculateDate, type DateCalcOp } from "@/features/tools/logic/date-calc";
@@ -82,7 +76,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { generateUlid } from "@/features/tools/logic/generators";
 
 const SAMPLE_CSV = `name,email,role
 Alice,alice@example.com,admin
@@ -104,40 +97,6 @@ const SAMPLE_JSON_B = `{
 function breadcrumb(tool: ToolDefinition) {
   const category = toolCategoryMap[tool.category];
   return [{ label: category.name, href: "/tools" }, { label: tool.name }];
-}
-
-function JsonValidatorWorkspace({ tool }: { tool: ToolDefinition }) {
-  const [stripComments, setStripComments] = useState(false);
-  return (
-    <SplitToolWorkspace
-      tool={tool}
-      icon={<Braces className="size-5" />}
-      breadcrumb={breadcrumb(tool)}
-      inputLabel="JSON"
-      inputHint="Paste JSON to validate"
-      inputLanguage="json"
-      sampleInput={SAMPLE_JSON_A}
-      transform={({ input }) => validateJsonReport(input, { stripComments })}
-      supportsDebug
-      runDeps={[stripComments]}
-      primaryActionLabel="Validate"
-      actionTrailing={
-        <div className="flex items-center gap-2">
-          <Switch id="strip-json" checked={stripComments} onCheckedChange={(v) => setStripComments(v === true)} />
-          <Label htmlFor="strip-json" className="text-xs font-normal text-muted-foreground">
-            Strip comments
-          </Label>
-        </div>
-      }
-      statusRight={({ error, output }) => [
-        {
-          label: "Status",
-          value: error ? "Invalid JSON" : output ? "Valid ✓" : "Waiting",
-          tone: error ? "error" : output ? "success" : "muted",
-        },
-      ]}
-    />
-  );
 }
 
 function JsonCompareWorkspace({ tool }: { tool: ToolDefinition }) {
@@ -804,67 +763,17 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
         />
       );
 
-    case "json-validator":
-      return <JsonValidatorWorkspace tool={tool} />;
-
     case "json-compare":
       return <JsonCompareWorkspace tool={tool} />;
 
     case "case-converter":
       return <CaseConverterWorkspace tool={tool} />;
 
-    case "html-encode":
-      return (
-        <SplitToolWorkspace
-          tool={tool}
-          icon={<Type className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          inputHint="HTML or plain text"
-          sampleInput={'<div class="title">Hello & "world"</div>'}
-          transform={({ input, mode }) => transformHtmlEntity(input, mode)}
-          modeToggle={{ show: () => true, encodeLabel: "Encode", decodeLabel: "Decode" }}
-          primaryActionLabel="Transform"
-        />
-      );
-
-    case "slug-generator":
-      return (
-        <SplitToolWorkspace
-          tool={tool}
-          icon={<Link2 className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          inputHint="Title or phrase"
-          sampleInput="Toolsly Developer Utility Workspace"
-          transform={({ input }) => generateSlug(input)}
-          primaryActionLabel="Generate"
-        />
-      );
-
-    case "lorem-ipsum-generator":
+    case "case-converter":
       return <LoremIpsumWorkspace tool={tool} />;
 
     case "line-sorter":
       return <LineSorterWorkspace tool={tool} />;
-
-    case "password-strength-checker":
-      return (
-        <SplitToolWorkspace
-          tool={tool}
-          icon={<ShieldCheck className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          inputHint="Password to analyze"
-          sampleInput="MyStr0ng!Pass"
-          transform={({ input }) => analyzePasswordStrength(input)}
-          primaryActionLabel="Analyze"
-          statusRight={({ output }) => [
-            {
-              label: "Strength",
-              value: output.match(/Strength: (.+)/)?.[1] ?? "—",
-              tone: output.includes("Very strong") || output.includes("Strong") ? "success" : "muted",
-            },
-          ]}
-        />
-      );
 
     case "token-generator":
       return <TokenGeneratorWorkspace tool={tool} />;
@@ -877,20 +786,6 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
 
     case "unit-converter":
       return <UnitConverterWorkspace tool={tool} />;
-
-    case "unicode-encode":
-      return (
-        <SplitToolWorkspace
-          tool={tool}
-          icon={<Binary className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          inputHint="Text or \\uXXXX escapes"
-          sampleInput="Hello 世界"
-          transform={({ input, mode }) => transformUnicode(input, mode)}
-          modeToggle={{ show: () => true, encodeLabel: "Encode", decodeLabel: "Decode" }}
-          primaryActionLabel="Transform"
-        />
-      );
 
     case "find-replace":
       return <FindReplaceWorkspace tool={tool} />;
@@ -927,19 +822,6 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
           transform={({ input }) => jsonToTypeScript(input)}
           outputLanguage="typescript"
           primaryActionLabel="Generate"
-        />
-      );
-
-    case "ulid-generator":
-      return (
-        <GeneratorToolWorkspace
-          tool={tool}
-          icon={<Fingerprint className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          generate={() => generateUlid()}
-          autoGenerateOnMount
-          outputLabel="ULID"
-          emptyHint="Click Generate for a new ULID"
         />
       );
 
@@ -982,32 +864,6 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
           sampleInput={'<root><item id="1">Toolsly</item></root>'}
           transform={({ input }) => formatXml(input)}
           primaryActionLabel="Format"
-        />
-      );
-
-    case "mime-type-lookup":
-      return (
-        <SplitToolWorkspace
-          tool={tool}
-          icon={<Globe className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          inputHint="Extension or MIME type"
-          sampleInput="json"
-          transform={({ input }) => lookupMimeType(input)}
-          primaryActionLabel="Lookup"
-        />
-      );
-
-    case "user-agent-parser":
-      return (
-        <SplitToolWorkspace
-          tool={tool}
-          icon={<Globe className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          inputHint="User-Agent string"
-          sampleInput="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/120.0.0.0 Safari/537.36"
-          transform={({ input }) => parseUserAgent(input)}
-          primaryActionLabel="Parse"
         />
       );
 

@@ -209,6 +209,70 @@ const CronParserWorkspace = dynamic(
   { loading: WorkspaceSkeleton, ssr: false },
 );
 
+const MimeTypeLookupWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/mime-type-lookup-workspace").then((mod) => ({
+      default: mod.MimeTypeLookupWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const UserAgentParserWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/user-agent-parser-workspace").then((mod) => ({
+      default: mod.UserAgentParserWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const JsonValidatorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/json-validator-workspace").then((mod) => ({
+      default: mod.JsonValidatorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const HtmlEncodeWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/html-encode-workspace").then((mod) => ({
+      default: mod.HtmlEncodeWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const SlugGeneratorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/slug-generator-workspace").then((mod) => ({
+      default: mod.SlugGeneratorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const PasswordStrengthWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/password-strength-workspace").then((mod) => ({
+      default: mod.PasswordStrengthWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const UlidGeneratorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/ulid-generator-workspace").then((mod) => ({
+      default: mod.UlidGeneratorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const UnicodeEncodeWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/unicode-encode-workspace").then((mod) => ({
+      default: mod.UnicodeEncodeWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
 const ConfiguredToolWorkspace = dynamic(
   () =>
     import("@/features/tools/components/configured-tool-workspace").then((mod) => ({
@@ -295,6 +359,30 @@ export function ToolWorkspaceLazy({ tool }: { tool: ToolDefinition }) {
   }
   if (tool.slug === "cron-parser") {
     return <CronParserWorkspace tool={tool} />;
+  }
+  if (tool.slug === "mime-type-lookup") {
+    return <MimeTypeLookupWorkspace tool={tool} />;
+  }
+  if (tool.slug === "user-agent-parser") {
+    return <UserAgentParserWorkspace tool={tool} />;
+  }
+  if (tool.slug === "json-validator") {
+    return <JsonValidatorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "html-encode") {
+    return <HtmlEncodeWorkspace tool={tool} />;
+  }
+  if (tool.slug === "slug-generator") {
+    return <SlugGeneratorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "password-strength-checker") {
+    return <PasswordStrengthWorkspace tool={tool} />;
+  }
+  if (tool.slug === "ulid-generator") {
+    return <UlidGeneratorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "unicode-encode") {
+    return <UnicodeEncodeWorkspace tool={tool} />;
   }
   if (tool.slug === "checklist-tool") {
     return <ChecklistWorkspace tool={tool} />;
