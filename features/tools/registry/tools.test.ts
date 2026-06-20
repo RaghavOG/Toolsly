@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import {
   availableTools,
   getToolBySlug,
@@ -55,5 +57,22 @@ describe("tool registry", () => {
     for (const tool of tools) {
       expect(categoryIds.has(tool.category)).toBe(true);
     }
+  });
+
+  it("every available tool slug is wired in tool-workspace-lazy", () => {
+    const lazySource = readFileSync(
+      join(process.cwd(), "features/tools/components/tool-workspace-lazy.tsx"),
+      "utf8",
+    );
+    const wired = new Set<string>();
+    for (const match of lazySource.matchAll(/tool\.slug === "([^"]+)"/g)) {
+      wired.add(match[1]);
+    }
+    for (const match of lazySource.matchAll(/\|\| tool\.slug === "([^"]+)"/g)) {
+      wired.add(match[1]);
+    }
+
+    const missing = availableTools.map((t) => t.slug).filter((slug) => !wired.has(slug));
+    expect(missing).toEqual([]);
   });
 });

@@ -54,6 +54,7 @@ export function CopyChip({
     <button
       type="button"
       onClick={copy}
+      aria-label={`Copy ${label}`}
       className={cn(
         "group flex w-full items-center justify-between gap-3 rounded-lg border border-border/60 bg-[#0d1117] px-3 py-2.5 text-left transition-colors hover:border-accent/40 hover:bg-muted/20",
         className,

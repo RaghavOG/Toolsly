@@ -273,6 +273,294 @@ const UnicodeEncodeWorkspace = dynamic(
   { loading: WorkspaceSkeleton, ssr: false },
 );
 
+const CaseConverterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/case-converter-workspace").then((mod) => ({
+      default: mod.CaseConverterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const JsonCompareWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/json-compare-workspace").then((mod) => ({
+      default: mod.JsonCompareWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const TokenGeneratorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/token-generator-workspace").then((mod) => ({
+      default: mod.TokenGeneratorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const QueryParamBuilderWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/query-param-builder-workspace").then((mod) => ({
+      default: mod.QueryParamBuilderWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const ContentTypeParserWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/content-type-parser-workspace").then((mod) => ({
+      default: mod.ContentTypeParserWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const HttpHeaderParserWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/http-header-parser-workspace").then((mod) => ({
+      default: mod.HttpHeaderParserWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const FakeDataGeneratorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/fake-data-generator-workspace").then((mod) => ({
+      default: mod.FakeDataGeneratorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const TimezoneConverterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/timezone-converter-workspace").then((mod) => ({
+      default: mod.TimezoneConverterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const DateCalculatorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/date-calculator-workspace").then((mod) => ({
+      default: mod.DateCalculatorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const FindReplaceWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/find-replace-workspace").then((mod) => ({
+      default: mod.FindReplaceWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const LineSorterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/line-sorter-workspace").then((mod) => ({
+      default: mod.LineSorterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const CsvJsonConverterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/csv-json-converter-workspace").then((mod) => ({
+      default: mod.CsvJsonConverterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const JsonpathTesterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/jsonpath-tester-workspace").then((mod) => ({
+      default: mod.JsonpathTesterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const NumberBaseConverterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/number-base-converter-workspace").then((mod) => ({
+      default: mod.NumberBaseConverterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const UtmBuilderWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/utm-builder-workspace").then((mod) => ({
+      default: mod.UtmBuilderWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const CsvViewerWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/csv-viewer-workspace").then((mod) => ({
+      default: mod.CsvViewerWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const LoremIpsumGeneratorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/lorem-ipsum-generator-workspace").then((mod) => ({
+      default: mod.LoremIpsumGeneratorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const RandomNumberGeneratorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/random-number-generator-workspace").then((mod) => ({
+      default: mod.RandomNumberGeneratorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const RandomStringGeneratorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/random-string-generator-workspace").then((mod) => ({
+      default: mod.RandomStringGeneratorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const UnitConverterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/unit-converter-workspace").then((mod) => ({
+      default: mod.UnitConverterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const TextCleanerWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/text-cleaner-workspace").then((mod) => ({
+      default: mod.TextCleanerWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const JsonMinifierWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/json-minifier-workspace").then((mod) => ({
+      default: mod.JsonMinifierWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const JsonToTypescriptWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/json-to-typescript-workspace").then((mod) => ({
+      default: mod.JsonToTypescriptWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const TextDiffWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/text-diff-workspace").then((mod) => ({
+      default: mod.TextDiffWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const HtmlFormatterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/html-formatter-workspace").then((mod) => ({
+      default: mod.HtmlFormatterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const SqlFormatterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/sql-formatter-workspace").then((mod) => ({
+      default: mod.SqlFormatterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const XmlFormatterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/xml-formatter-workspace").then((mod) => ({
+      default: mod.XmlFormatterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const CurlToFetchWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/curl-to-fetch-workspace").then((mod) => ({
+      default: mod.CurlToFetchWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const FetchToCurlWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/fetch-to-curl-workspace").then((mod) => ({
+      default: mod.FetchToCurlWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const JsonSchemaValidatorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/json-schema-validator-workspace").then((mod) => ({
+      default: mod.JsonSchemaValidatorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const JsonToJsonSchemaWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/json-to-json-schema-workspace").then((mod) => ({
+      default: mod.JsonToJsonSchemaWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const YamlFormatterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/yaml-formatter-workspace").then((mod) => ({
+      default: mod.YamlFormatterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const CssFormatterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/css-formatter-workspace").then((mod) => ({
+      default: mod.CssFormatterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const JavascriptFormatterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/javascript-formatter-workspace").then((mod) => ({
+      default: mod.JavascriptFormatterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const StringEscaperWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/string-escaper-workspace").then((mod) => ({
+      default: mod.StringEscaperWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const TypescriptToJsonSchemaWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/typescript-to-json-schema-workspace").then((mod) => ({
+      default: mod.TypescriptToJsonSchemaWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
 const ConfiguredToolWorkspace = dynamic(
   () =>
     import("@/features/tools/components/configured-tool-workspace").then((mod) => ({
@@ -383,6 +671,114 @@ export function ToolWorkspaceLazy({ tool }: { tool: ToolDefinition }) {
   }
   if (tool.slug === "unicode-encode") {
     return <UnicodeEncodeWorkspace tool={tool} />;
+  }
+  if (tool.slug === "case-converter") {
+    return <CaseConverterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "json-compare" || tool.slug === "json-diff-viewer") {
+    return <JsonCompareWorkspace tool={tool} />;
+  }
+  if (tool.slug === "token-generator") {
+    return <TokenGeneratorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "query-param-builder") {
+    return <QueryParamBuilderWorkspace tool={tool} />;
+  }
+  if (tool.slug === "content-type-parser") {
+    return <ContentTypeParserWorkspace tool={tool} />;
+  }
+  if (tool.slug === "http-header-parser") {
+    return <HttpHeaderParserWorkspace tool={tool} />;
+  }
+  if (tool.slug === "fake-data-generator") {
+    return <FakeDataGeneratorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "timezone-converter") {
+    return <TimezoneConverterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "date-calculator") {
+    return <DateCalculatorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "find-replace") {
+    return <FindReplaceWorkspace tool={tool} />;
+  }
+  if (tool.slug === "line-sorter") {
+    return <LineSorterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "csv-json-converter") {
+    return <CsvJsonConverterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "jsonpath-tester") {
+    return <JsonpathTesterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "number-base-converter") {
+    return <NumberBaseConverterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "utm-builder") {
+    return <UtmBuilderWorkspace tool={tool} />;
+  }
+  if (tool.slug === "csv-viewer") {
+    return <CsvViewerWorkspace tool={tool} />;
+  }
+  if (tool.slug === "lorem-ipsum-generator") {
+    return <LoremIpsumGeneratorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "random-number-generator") {
+    return <RandomNumberGeneratorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "random-string-generator") {
+    return <RandomStringGeneratorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "unit-converter") {
+    return <UnitConverterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "text-cleaner") {
+    return <TextCleanerWorkspace tool={tool} />;
+  }
+  if (tool.slug === "json-minifier") {
+    return <JsonMinifierWorkspace tool={tool} />;
+  }
+  if (tool.slug === "json-to-typescript") {
+    return <JsonToTypescriptWorkspace tool={tool} />;
+  }
+  if (tool.slug === "text-diff") {
+    return <TextDiffWorkspace tool={tool} />;
+  }
+  if (tool.slug === "html-formatter") {
+    return <HtmlFormatterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "sql-formatter") {
+    return <SqlFormatterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "xml-formatter") {
+    return <XmlFormatterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "curl-to-fetch") {
+    return <CurlToFetchWorkspace tool={tool} />;
+  }
+  if (tool.slug === "fetch-to-curl") {
+    return <FetchToCurlWorkspace tool={tool} />;
+  }
+  if (tool.slug === "json-schema-validator") {
+    return <JsonSchemaValidatorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "json-to-json-schema") {
+    return <JsonToJsonSchemaWorkspace tool={tool} />;
+  }
+  if (tool.slug === "yaml-formatter") {
+    return <YamlFormatterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "css-formatter") {
+    return <CssFormatterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "javascript-formatter") {
+    return <JavascriptFormatterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "string-escaper") {
+    return <StringEscaperWorkspace tool={tool} />;
+  }
+  if (tool.slug === "typescript-to-json-schema") {
+    return <TypescriptToJsonSchemaWorkspace tool={tool} />;
   }
   if (tool.slug === "checklist-tool") {
     return <ChecklistWorkspace tool={tool} />;

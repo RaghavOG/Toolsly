@@ -12,6 +12,8 @@ type StatusBarProps = {
   left: StatusBarSection[];
   right: StatusBarSection[];
   className?: string;
+  /** Announce status changes to screen readers */
+  live?: boolean;
 };
 
 const toneClass = {
@@ -21,7 +23,10 @@ const toneClass = {
   muted: "text-muted-foreground",
 } as const;
 
-export function StatusBar({ left, right, className }: StatusBarProps) {
+export function StatusBar({ left, right, className, live = true }: StatusBarProps) {
+  const statusItem = right.find((item) => item.label === "Status");
+  const statusTone = statusItem?.tone ?? "default";
+
   return (
     <footer
       className={cn(
@@ -45,6 +50,12 @@ export function StatusBar({ left, right, className }: StatusBarProps) {
           </div>
         ))}
       </div>
+      {live && statusItem ? (
+        <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
+          {statusItem.label}: {statusItem.value}
+          {statusTone === "error" ? " — error" : ""}
+        </span>
+      ) : null}
     </footer>
   );
 }

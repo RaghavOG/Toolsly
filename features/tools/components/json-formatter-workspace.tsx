@@ -15,7 +15,6 @@ import {
 import { toast } from "sonner";
 import type { ToolDefinition } from "@/features/tools/types";
 import { beautifyJson, minifyJson, validateJson } from "@/features/tools/logic/json-ops";
-import { usePendingToolInput } from "@/features/tools/hooks/use-pending-tool-input";
 import { usePersistedToolState } from "@/features/tools/hooks/use-persisted-tool-state";
 import { useToolKeyboard } from "@/features/tools/hooks/use-tool-keyboard";
 import { ActionBar } from "@/components/tool-shell/action-bar";
@@ -52,7 +51,6 @@ type JsonFormatterWorkspaceProps = {
 type ActiveAction = "format" | "validate" | "minify" | "sort";
 
 export function JsonFormatterWorkspace({ tool }: JsonFormatterWorkspaceProps) {
-  const { input: pendingInput, mode: pendingMode } = usePendingToolInput(tool.slug);
   const prefs = useEditorPreferences();
 
   const [input, setInput] = useState("");
@@ -73,8 +71,6 @@ export function JsonFormatterWorkspace({ tool }: JsonFormatterWorkspaceProps) {
     setSecondaryInput: () => {},
     setMode: () => {},
     setGeneratedValue: () => {},
-    pendingInput,
-    pendingMode,
   });
 
   const formatOptions = useMemo(

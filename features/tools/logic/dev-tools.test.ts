@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hashBcrypt, verifyBcrypt } from "@/features/tools/logic/bcrypt";
 import { testJsonPath, jsonToJsonSchema } from "@/features/tools/logic/jsonpath";
 import { validateJsonSchema } from "@/features/tools/logic/json-schema";
-import { fetchToCurl, parseHttpHeaders } from "@/features/tools/logic/network-tools";
+import { fetchToCurl, parseHttpHeaders, curlToFetch } from "@/features/tools/logic/network-tools";
 import { formatYaml } from "@/features/tools/logic/yaml-ops";
 
 describe("dev-tools batch", () => {
@@ -10,6 +10,12 @@ describe("dev-tools batch", () => {
     const result = fetchToCurl('await fetch("https://api.test.com/data")');
     expect(result.output).toContain("curl");
     expect(result.output).toContain("https://api.test.com/data");
+  });
+
+  it("converts curl to fetch", () => {
+    const result = curlToFetch('curl -X GET "https://api.test.com/users" -H "Authorization: Bearer token"');
+    expect(result.output).toContain("fetch");
+    expect(result.output).toContain("https://api.test.com/users");
   });
 
   it("parses http headers", () => {

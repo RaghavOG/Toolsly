@@ -4,6 +4,7 @@ import { useEffect, useRef } from "react";
 import type { PersistedToolState } from "@/lib/storage/tool-ux";
 import { getToolState, setToolState } from "@/lib/storage/tool-ux";
 import { clearPendingSession, markInputApplied } from "@/lib/storage/pending-input";
+import { usePendingToolInput } from "@/features/tools/hooks/use-pending-tool-input";
 
 type UsePersistedToolStateOptions = {
   slug: string;
@@ -15,7 +16,9 @@ type UsePersistedToolStateOptions = {
   setSecondaryInput: (v: string) => void;
   setMode: (v: "encode" | "decode") => void;
   setGeneratedValue: (v: string) => void;
+  /** @deprecated Pending input is resolved automatically from workflow routing. */
   pendingInput?: string;
+  /** @deprecated Pending mode is resolved automatically from workflow routing. */
   pendingMode?: "encode" | "decode";
 };
 
@@ -29,10 +32,13 @@ export function usePersistedToolState({
   setSecondaryInput,
   setMode,
   setGeneratedValue,
-  pendingInput,
-  pendingMode,
+  pendingInput: pendingInputOverride,
+  pendingMode: pendingModeOverride,
 }: UsePersistedToolStateOptions) {
   const hydrated = useRef(false);
+  const routed = usePendingToolInput(slug);
+  const pendingInput = pendingInputOverride || routed.input;
+  const pendingMode = pendingModeOverride ?? routed.mode;
 
   useEffect(() => {
     if (pendingInput) {

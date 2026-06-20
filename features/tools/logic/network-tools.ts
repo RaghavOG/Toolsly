@@ -1,24 +1,40 @@
 import type { TransformResult } from "@/features/tools/logic/transforms";
 
 export function buildQueryParams(input: string): TransformResult {
-  if (!input.trim()) return { output: "" };
+  const parsed = parseQueryParamsStructured(input);
+  if (parsed.error) return { output: "", error: parsed.error };
+  if (!parsed.pairs.length) return { output: "" };
+  return {
+    output: [
+      parsed.query,
+      "",
+      "Decoded:",
+      ...parsed.pairs.map(([k, v]) => `  ${k} = ${v}`),
+    ].join("\n"),
+    debug: { message: `${parsed.pairs.length} parameter(s)` },
+  };
+}
 
-  const lines = input.trim().split(/\r?\n/).filter(Boolean);
+export function parseQueryParamsStructured(input: string): {
+  pairs: [string, string][];
+  query: string;
+  error?: string;
+} {
+  const trimmed = input.trim();
+  if (!trimmed) return { pairs: [], query: "" };
+
+  const lines = trimmed.split(/\r?\n/).filter(Boolean);
   const params = new URLSearchParams();
 
   for (const line of lines) {
     const eq = line.indexOf("=");
-    if (eq === -1) {
-      params.append(line.trim(), "");
-    } else {
-      params.append(line.slice(0, eq).trim(), line.slice(eq + 1).trim());
-    }
+    if (eq === -1) params.append(line.trim(), "");
+    else params.append(line.slice(0, eq).trim(), line.slice(eq + 1).trim());
   }
 
-  const query = params.toString();
   return {
-    output: [query, "", "Decoded:", ...[...params.entries()].map(([k, v]) => `  ${k} = ${v}`)].join("\n"),
-    debug: { message: `${params.size} parameter(s)` },
+    pairs: [...params.entries()],
+    query: params.toString(),
   };
 }
 
@@ -114,7 +130,28 @@ export function fetchToCurl(input: string): TransformResult {
 }
 
 export function parseHttpHeaders(input: string): TransformResult {
-  if (!input.trim()) return { output: "" };
+  const parsed = parseHttpHeadersStructured(input);
+  if (parsed.error) return { output: "", error: parsed.error };
+  if (!parsed.headers.length) return { output: "" };
+
+  return {
+    output: [
+      `Headers: ${parsed.headers.length}`,
+      "",
+      ...parsed.headers.map((h) => `${h.name}: ${h.value}`),
+      "",
+      "JSON:",
+      JSON.stringify(Object.fromEntries(parsed.headers.map((h) => [h.name, h.value])), null, 2),
+    ].join("\n"),
+    debug: { message: `${parsed.headers.length} header(s)` },
+  };
+}
+
+export function parseHttpHeadersStructured(input: string): {
+  headers: { name: string; value: string }[];
+  error?: string;
+} {
+  if (!input.trim()) return { headers: [] };
 
   const lines = input.trim().split(/\r?\n/);
   const headers: { name: string; value: string }[] = [];
@@ -130,24 +167,31 @@ export function parseHttpHeaders(input: string): TransformResult {
   }
 
   if (headers.length === 0) {
-    return { output: "", error: "No headers found. Paste raw HTTP headers (Name: value)." };
+    return { headers: [], error: "No headers found. Paste raw HTTP headers (Name: value)." };
   }
 
-  return {
-    output: [
-      `Headers: ${headers.length}`,
-      "",
-      ...headers.map((h) => `${h.name}: ${h.value}`),
-      "",
-      "JSON:",
-      JSON.stringify(Object.fromEntries(headers.map((h) => [h.name, h.value])), null, 2),
-    ].join("\n"),
-    debug: { message: `${headers.length} header(s)` },
-  };
+  return { headers };
 }
 
 export function parseContentType(input: string): TransformResult {
-  if (!input.trim()) return { output: "" };
+  const parsed = parseContentTypeStructured(input);
+  if (!parsed) return { output: "" };
+
+  return {
+    output: [
+      `MIME:     ${parsed.mime}`,
+      `Type:     ${parsed.type}`,
+      `Subtype:  ${parsed.subtype}`,
+      "",
+      ...(Object.keys(parsed.params).length
+        ? ["Parameters:", ...Object.entries(parsed.params).map(([k, v]) => `  ${k} = ${v}`)]
+        : ["Parameters: (none)"]),
+    ].join("\n"),
+  };
+}
+
+export function parseContentTypeStructured(input: string) {
+  if (!input.trim()) return null;
 
   const parts = input.trim().split(";");
   const mime = parts[0].trim().toLowerCase();
@@ -160,16 +204,5 @@ export function parseContentType(input: string): TransformResult {
   }
 
   const [type, subtype] = mime.split("/");
-
-  return {
-    output: [
-      `MIME:     ${mime}`,
-      `Type:     ${type ?? "—"}`,
-      `Subtype:  ${subtype ?? "—"}`,
-      "",
-      ...(Object.keys(params).length
-        ? ["Parameters:", ...Object.entries(params).map(([k, v]) => `  ${k} = ${v}`)]
-        : ["Parameters: (none)"]),
-    ].join("\n"),
-  };
+  return { mime, type: type ?? "—", subtype: subtype ?? "—", params };
 }
