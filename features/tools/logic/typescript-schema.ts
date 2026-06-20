@@ -91,7 +91,7 @@ export function typescriptToJsonSchema(input: string): TransformResult {
     }
   }
 
-  const typeAlias = input.match(/(?:export\s+)?type\s+(\w+)\s*=\s*(.+);/s);
+  const typeAlias = input.match(/(?:export\s+)?type\s+(\w+)\s*=\s*([\s\S]+);/);
   if (typeAlias) {
     rootName = typeAlias[1];
     definitions[rootName] = parseType(typeAlias[2]);
