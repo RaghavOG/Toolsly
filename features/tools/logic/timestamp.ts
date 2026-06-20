@@ -1,5 +1,7 @@
 import type { TransformResult } from "@/features/tools/logic/transforms";
 
+import { formatFriendlyDate } from "@/lib/editor/time-format";
+
 export type TimestampParseResult = {
   ms: number;
   iso: string;
@@ -44,8 +46,10 @@ export function formatTimestampReport(input: string): TransformResult {
   }
 
   const local = new Date(result.ms).toString();
+  const friendly = formatFriendlyDate(new Date(result.ms));
   return {
     output: [
+      `Friendly:     ${friendly}`,
       `Local:        ${local}`,
       `ISO 8601:     ${result.iso}`,
       `UTC:          ${result.utc}`,

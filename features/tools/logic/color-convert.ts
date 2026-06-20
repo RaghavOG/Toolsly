@@ -107,28 +107,37 @@ function detectColor(input: string): Rgb | null {
   return null;
 }
 
+export type ParsedColor = {
+  hex: string;
+  rgb: string;
+  hsl: string;
+  r: number;
+  g: number;
+  b: number;
+};
+
+export function parseColorAll(input: string): ParsedColor | null {
+  const rgb = detectColor(input);
+  if (!rgb) return null;
+  return { ...rgb, hex: toHex(rgb), rgb: toRgb(rgb), hsl: toHsl(rgb) };
+}
+
 export function convertColor(input: string, target: ColorFormat): TransformResult {
   if (!input.trim()) return { output: "" };
 
-  const rgb = detectColor(input);
-  if (!rgb) {
+  const parsed = parseColorAll(input);
+  if (!parsed) {
     return { output: "", error: "Unrecognized color. Use #hex, rgb(), or hsl()." };
   }
 
-  const formats = {
-    hex: toHex(rgb),
-    rgb: toRgb(rgb),
-    hsl: toHsl(rgb),
-  };
-
   return {
     output: [
-      `HEX:  ${formats.hex}`,
-      `RGB:  ${formats.rgb}`,
-      `HSL:  ${formats.hsl}`,
+      `HEX:  ${parsed.hex}`,
+      `RGB:  ${parsed.rgb}`,
+      `HSL:  ${parsed.hsl}`,
       "",
-      `Selected: ${formats[target]}`,
+      `Selected: ${parsed[target]}`,
     ].join("\n"),
-    debug: { message: "Converted color", details: [formats[target]] },
+    debug: { message: "Converted color", details: [parsed[target]] },
   };
 }

@@ -17,8 +17,6 @@ import {
   KeyRound,
   Link2,
   ListOrdered,
-  Palette,
-  Regex,
   Replace,
   Route,
   ShieldCheck,
@@ -32,19 +30,12 @@ import {
 } from "lucide-react";
 import type { ToolDefinition } from "@/features/tools/types";
 import { toolCategoryMap } from "@/features/tools/registry";
-import {
-  countWords,
-  explainRegexLocally,
-  parseCsv,
-  testRegex,
-  transformBase64,
-} from "@/features/tools/logic/transforms";
+import { parseCsv } from "@/features/tools/logic/transforms";
 import { compareJson, minifyJson, validateJsonReport } from "@/features/tools/logic/json-ops";
 import { jsonToTypeScript } from "@/features/tools/logic/json-to-typescript";
-import { parseCronExpression } from "@/features/tools/logic/cron";
 import { diffText } from "@/features/tools/logic/text-diff";
 import { formatHtml, formatSql, formatXml } from "@/features/tools/logic/formatters";
-import { lookupHttpStatus, lookupMimeType, parseUserAgent } from "@/features/tools/logic/web-info";
+import { lookupMimeType, parseUserAgent } from "@/features/tools/logic/web-info";
 import { buildQueryParams, buildUtmUrl, curlToFetch, fetchToCurl, parseContentType, parseHttpHeaders } from "@/features/tools/logic/network-tools";
 import { jsonToJsonSchema, testJsonPath } from "@/features/tools/logic/jsonpath";
 import { validateJsonSchema } from "@/features/tools/logic/json-schema";
@@ -75,13 +66,10 @@ import {
 import { cleanText, findReplaceText, type TextCleanMode } from "@/features/tools/logic/text-cleanup";
 import { convertUnit, UNIT_CATEGORIES, type UnitCategory } from "@/features/tools/logic/unit-convert";
 import { transformUnicode } from "@/features/tools/logic/unicode";
-import { convertColor, type ColorFormat } from "@/features/tools/logic/color-convert";
 import { transformLines, type LineSortMode } from "@/features/tools/logic/line-ops";
 import { typescriptToJsonSchema } from "@/features/tools/logic/typescript-schema";
-import { countCharacters } from "@/features/tools/logic/character-count";
 import { calculateDate, type DateCalcOp } from "@/features/tools/logic/date-calc";
 import { COMMON_TIMEZONES, convertTimezone } from "@/features/tools/logic/timezone";
-import { formatTimestampReport } from "@/features/tools/logic/timestamp";
 import { GeneratorToolWorkspace } from "@/components/tool-shell/generator-tool-workspace";
 import { SplitToolWorkspace } from "@/components/tool-shell/split-tool-workspace";
 import {
@@ -94,17 +82,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
-import { generateUlid, generateUuid } from "@/features/tools/logic/generators";
-import { explainWithAi } from "@/lib/intelligence/explain-output";
-import { hasOpenAiConfigured } from "@/lib/storage/openai-settings";
+import { generateUlid } from "@/features/tools/logic/generators";
 
 const SAMPLE_CSV = `name,email,role
 Alice,alice@example.com,admin
 Bob,bob@example.com,user
 Carol,carol@example.com,editor`;
-
-const SAMPLE_REGEX = "\\d+";
-const SAMPLE_TEST_STRING = "Order 42 ships in 3 days. Ref #99.";
 
 const SAMPLE_JSON_A = `{
   "name": "Toolsly",
@@ -255,33 +238,6 @@ function LineSorterWorkspace({ tool }: { tool: ToolDefinition }) {
   );
 }
 
-function ColorConverterWorkspace({ tool }: { tool: ToolDefinition }) {
-  const [target, setTarget] = useState<ColorFormat>("hex");
-  const targets: { id: ColorFormat; label: string }[] = [
-    { id: "hex", label: "HEX" },
-    { id: "rgb", label: "RGB" },
-    { id: "hsl", label: "HSL" },
-  ];
-
-  return (
-    <SplitToolWorkspace
-      tool={tool}
-      icon={<Palette className="size-5" />}
-      breadcrumb={breadcrumb(tool)}
-      inputHint="#hex, rgb(), or hsl()"
-      sampleInput="#06b6d4"
-      transform={({ input }) => convertColor(input, target)}
-      runDeps={[target]}
-      actionItems={targets.map((item) => ({
-        id: item.id,
-        label: item.label,
-        active: target === item.id,
-        onClick: () => setTarget(item.id),
-      }))}
-      primaryActionLabel="Convert"
-    />
-  );
-}
 
 function LoremIpsumWorkspace({ tool }: { tool: ToolDefinition }) {
   const [paragraphs, setParagraphs] = useState(3);
@@ -827,21 +783,7 @@ function TimezoneConverterWorkspace({ tool }: { tool: ToolDefinition }) {
 
 export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
   switch (tool.slug) {
-    case "base64":
-      return (
-        <SplitToolWorkspace
-          tool={tool}
-          icon={<Binary className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          inputHint="Plain text or Base64"
-          sampleInput="Hello, Toolsly!"
-          transform={({ input, mode }) => transformBase64(input, mode)}
-          modeToggle={{ show: () => true }}
-          primaryActionLabel="Transform"
-        />
-      );
-
-    case "uuid-generator":
+    case "csv-viewer":
       return (
         <SplitToolWorkspace
           tool={tool}
@@ -859,75 +801,6 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
               tone: error ? "error" : output ? "success" : "muted",
             },
           ]}
-        />
-      );
-
-    case "regex-tester":
-      return (
-        <SplitToolWorkspace
-          tool={tool}
-          icon={<Regex className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          inputLabel="Regular expression"
-          inputHint="Pattern (without slashes)"
-          sampleInput={SAMPLE_REGEX}
-          initialSecondaryInput={SAMPLE_TEST_STRING}
-          secondaryInput={{ label: "Test string", hint: "Text to match against" }}
-          transform={({ input, secondaryInput, debugMode }) => testRegex(input, secondaryInput, debugMode)}
-          supportsDebug
-          supportsExplain
-          onExplain={async ({ input }) => {
-            const local = explainRegexLocally(input);
-            if (hasOpenAiConfigured()) {
-              const ai = await explainWithAi(
-                "regex pattern",
-                `Pattern: ${input}\n\nExplain what this regex matches.`,
-              );
-              return ai ?? local;
-            }
-            return local;
-          }}
-          primaryActionLabel="Test"
-          statusRight={({ error, output }) => [
-            {
-              label: "Status",
-              value: error ? "Invalid pattern" : output.includes("No matches") ? "No matches" : output ? "Matches found ✓" : "Waiting",
-              tone: error ? "error" : output && !output.includes("No matches") ? "success" : "muted",
-            },
-          ]}
-        />
-      );
-
-    case "word-counter":
-      return (
-        <SplitToolWorkspace
-          tool={tool}
-          icon={<Type className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          inputHint="Paste text to analyze"
-          sampleInput="Toolsly helps developers work faster with local-first browser utilities."
-          transform={({ input }) => countWords(input)}
-          primaryActionLabel="Count"
-          statusRight={({ output }) => {
-            const words = output.match(/Words: (\d+)/)?.[1] ?? "0";
-            return [
-              { label: "Words", value: words, tone: "success" },
-              { label: "Status", value: output ? "Analyzed ✓" : "Waiting", tone: output ? "success" : "muted" },
-            ];
-          }}
-        />
-      );
-
-    case "uuid-generator":
-      return (
-        <GeneratorToolWorkspace
-          tool={tool}
-          icon={<Fingerprint className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          generate={() => generateUuid()}
-          autoGenerateOnMount
-          outputLabel="RFC 4122 UUID"
-          emptyHint="Click Generate — or press the button below"
         />
       );
 
@@ -954,26 +827,6 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
         />
       );
 
-    case "timestamp-converter":
-      return (
-        <SplitToolWorkspace
-          tool={tool}
-          icon={<Clock3 className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          inputHint="Unix timestamp or ISO date"
-          sampleInput={String(Date.now())}
-          transform={({ input }) => formatTimestampReport(input)}
-          primaryActionLabel="Convert"
-          statusRight={({ error, output }) => [
-            {
-              label: "Status",
-              value: error ? "Invalid" : output ? "Parsed ✓" : "Waiting",
-              tone: error ? "error" : output ? "success" : "muted",
-            },
-          ]}
-        />
-      );
-
     case "slug-generator":
       return (
         <SplitToolWorkspace
@@ -992,9 +845,6 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
 
     case "line-sorter":
       return <LineSorterWorkspace tool={tool} />;
-
-    case "color-converter":
-      return <ColorConverterWorkspace tool={tool} />;
 
     case "password-strength-checker":
       return (
@@ -1080,19 +930,6 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
         />
       );
 
-    case "cron-parser":
-      return (
-        <SplitToolWorkspace
-          tool={tool}
-          icon={<Calendar className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          inputHint="Cron expression (5 fields)"
-          sampleInput="0 9 * * 1-5"
-          transform={({ input }) => parseCronExpression(input)}
-          primaryActionLabel="Parse"
-        />
-      );
-
     case "ulid-generator":
       return (
         <GeneratorToolWorkspace
@@ -1145,19 +982,6 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
           sampleInput={'<root><item id="1">Toolsly</item></root>'}
           transform={({ input }) => formatXml(input)}
           primaryActionLabel="Format"
-        />
-      );
-
-    case "http-status-lookup":
-      return (
-        <SplitToolWorkspace
-          tool={tool}
-          icon={<Globe className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          inputHint="HTTP status code"
-          sampleInput="404"
-          transform={({ input }) => lookupHttpStatus(input)}
-          primaryActionLabel="Lookup"
         />
       );
 
@@ -1374,19 +1198,6 @@ export function ConfiguredToolWorkspace({ tool }: { tool: ToolDefinition }) {
           outputLanguage="json"
           primaryActionLabel="Generate"
           downloadFileName="schema.json"
-        />
-      );
-
-    case "character-counter":
-      return (
-        <SplitToolWorkspace
-          tool={tool}
-          icon={<Type className="size-5" />}
-          breadcrumb={breadcrumb(tool)}
-          inputHint="Text to analyze"
-          sampleInput="Toolsly — local-first developer utilities."
-          transform={({ input }) => countCharacters(input)}
-          primaryActionLabel="Count"
         />
       );
 

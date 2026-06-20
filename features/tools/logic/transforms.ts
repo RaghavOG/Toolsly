@@ -1,5 +1,6 @@
 import { beautifyJson } from "@/features/tools/logic/json-ops";
 import { decodeJwtStructured, parseJwt } from "@/features/tools/logic/jwt-decode";
+import { getWordStats } from "@/features/tools/logic/text-stats";
 
 export type TransformResult = {
   output: string;
@@ -219,22 +220,9 @@ export function transformUrl(input: string, mode: "encode" | "decode"): Transfor
   }
 }
 
+/** @deprecated use getWordStats — kept for transforms.test.ts */
 export function countWords(input: string): TransformResult {
-  const trimmed = input.trim();
-  const words = trimmed ? trimmed.split(/\s+/).length : 0;
-  const lines = input ? input.split(/\r?\n/).length : 0;
-  const charsNoSpaces = input.replace(/\s/g, "").length;
-  const readingMinutes = words > 0 ? Math.max(1, Math.ceil(words / 200)) : 0;
-
-  return {
-    output: [
-      `Words: ${words}`,
-      `Characters: ${input.length}`,
-      `Characters (no spaces): ${charsNoSpaces}`,
-      `Lines: ${lines}`,
-      `Reading time: ~${readingMinutes} min`,
-    ].join("\n"),
-  };
+  return getWordStats(input);
 }
 
 export function isFullUrl(value: string): boolean {

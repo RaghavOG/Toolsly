@@ -145,6 +145,70 @@ const PasswordGeneratorWorkspace = dynamic(
   { loading: WorkspaceSkeleton, ssr: false },
 );
 
+const Base64Workspace = dynamic(
+  () =>
+    import("@/features/tools/components/base64-workspace").then((mod) => ({
+      default: mod.Base64Workspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const RegexTesterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/regex-tester-workspace").then((mod) => ({
+      default: mod.RegexTesterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const TextStatsWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/text-stats-workspace").then((mod) => ({
+      default: mod.TextStatsWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const TimestampConverterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/timestamp-converter-workspace").then((mod) => ({
+      default: mod.TimestampConverterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const UuidGeneratorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/uuid-generator-workspace").then((mod) => ({
+      default: mod.UuidGeneratorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const ColorConverterWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/color-converter-workspace").then((mod) => ({
+      default: mod.ColorConverterWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const HttpStatusLookupWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/http-status-lookup-workspace").then((mod) => ({
+      default: mod.HttpStatusLookupWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
+const CronParserWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/cron-parser-workspace").then((mod) => ({
+      default: mod.CronParserWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
 const ConfiguredToolWorkspace = dynamic(
   () =>
     import("@/features/tools/components/configured-tool-workspace").then((mod) => ({
@@ -204,6 +268,33 @@ export function ToolWorkspaceLazy({ tool }: { tool: ToolDefinition }) {
   }
   if (tool.slug === "password-generator") {
     return <PasswordGeneratorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "base64") {
+    return <Base64Workspace tool={tool} />;
+  }
+  if (tool.slug === "regex-tester") {
+    return <RegexTesterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "word-counter") {
+    return <TextStatsWorkspace tool={tool} mode="words" />;
+  }
+  if (tool.slug === "character-counter") {
+    return <TextStatsWorkspace tool={tool} mode="characters" />;
+  }
+  if (tool.slug === "timestamp-converter") {
+    return <TimestampConverterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "uuid-generator") {
+    return <UuidGeneratorWorkspace tool={tool} />;
+  }
+  if (tool.slug === "color-converter") {
+    return <ColorConverterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "http-status-lookup") {
+    return <HttpStatusLookupWorkspace tool={tool} />;
+  }
+  if (tool.slug === "cron-parser") {
+    return <CronParserWorkspace tool={tool} />;
   }
   if (tool.slug === "checklist-tool") {
     return <ChecklistWorkspace tool={tool} />;
