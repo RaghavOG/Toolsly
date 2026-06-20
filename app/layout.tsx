@@ -7,8 +7,12 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ThemeProvider } from "@/components/theme/theme-provider";
 import { Toaster } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { siteConfig } from "@/lib/config/site";
 import { createPageMetadata } from "@/lib/seo/metadata";
+import {
+  buildOrganizationSchema,
+  buildWebApplicationSchema,
+  buildWebSiteSchema,
+} from "@/lib/seo/schema";
 import "@/styles/globals.css";
 import { cn } from "@/lib/utils";
 
@@ -35,28 +39,6 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  name: siteConfig.name,
-  description: siteConfig.description,
-  url: siteConfig.url,
-  image: `${siteConfig.url}${siteConfig.icon}`,
-  applicationCategory: "DeveloperApplication",
-  operatingSystem: "Any",
-  author: {
-    "@type": "Person",
-    name: siteConfig.author.name,
-    url: siteConfig.links.authorGithub,
-    sameAs: [siteConfig.links.linkedin, siteConfig.links.github],
-  },
-  offers: {
-    "@type": "Offer",
-    price: "0",
-    priceCurrency: "USD",
-  },
-};
-
 const themeInitScript = `
 (function () {
   try {
@@ -79,7 +61,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <TooltipProvider>
             <CommandPaletteProvider>
               <SmartInputProvider>
-                <JsonLd data={organizationJsonLd} />
+                <JsonLd data={buildOrganizationSchema()} />
+                <JsonLd data={buildWebSiteSchema()} />
+                <JsonLd data={buildWebApplicationSchema()} />
                 <AppShell>{children}</AppShell>
                 <Toaster position="bottom-right" richColors closeButton />
               </SmartInputProvider>

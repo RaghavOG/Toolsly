@@ -1,17 +1,30 @@
 import { HomeDashboard } from "@/components/home/home-dashboard";
+import { HomeJsonLd } from "@/components/seo/home-json-ld";
 import { getPopularTools } from "@/features/tools/registry";
 import { createPageMetadata } from "@/lib/seo/metadata";
 
 export const metadata = createPageMetadata({
-  title: "Local-first developer utilities",
+  title: "Free Online Developer Tools (Local-First & Private)",
   description:
-    "Fast, private developer tools that run entirely in your browser. Search with Cmd+K, open instantly.",
+    "70+ free developer tools that run entirely in your browser — JSON formatter, Base64, JWT decoder, UUID generator, regex tester, and more. No uploads, no sign-up, private by design.",
   path: "/",
-  keywords: ["developer tools", "local-first", "browser utilities", "command palette"],
+  keywords: [
+    "free online developer tools",
+    "browser developer utilities",
+    "json formatter online",
+    "local-first tools",
+    "private dev tools",
+    "no upload developer tools",
+  ],
 });
 
 export default function HomePage() {
   const popularTools = getPopularTools();
 
-  return <HomeDashboard popularTools={popularTools} />;
+  return (
+    <>
+      <HomeJsonLd />
+      <HomeDashboard popularTools={popularTools} />
+    </>
+  );
 }

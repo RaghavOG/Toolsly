@@ -5,8 +5,7 @@ import { RelatedTools, ToolSeoSections } from "@/components/seo/tool-seo-section
 import { ToolPageJsonLd } from "@/components/seo/tool-page-json-ld";
 import { ToolWorkspaceLazy } from "@/features/tools/components/tool-workspace-lazy";
 import { availableTools, getToolBySlug } from "@/features/tools/registry";
-import { getToolSeo } from "@/features/tools/registry/seo";
-import { createToolMetadata } from "@/lib/seo/metadata";
+import { createToolMetadata, createNoIndexMetadata } from "@/lib/seo/metadata";
 import { buildToolSeoContent } from "@/lib/seo/tool-content";
 
 type ToolPageProps = {
@@ -20,7 +19,9 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: ToolPageProps) {
   const { slug } = await params;
   const tool = getToolBySlug(slug);
-  if (!tool || tool.status !== "available") return {};
+  if (!tool || tool.status !== "available") {
+    return createNoIndexMetadata("Tool not found", "This tool is not available.");
+  }
   return createToolMetadata(tool);
 }
 
@@ -33,13 +34,12 @@ export default async function ToolPage({ params }: ToolPageProps) {
   }
 
   const seoContent = buildToolSeoContent(tool);
-  const seoMeta = getToolSeo(tool.slug);
 
   return (
     <>
       <ToolPageJsonLd tool={tool} seo={seoContent} />
       <ToolRecentTracker slug={slug} />
-      <ToolPageShell tool={tool} seoTitle={seoMeta?.primaryKeyword} variant="workspace">
+      <ToolPageShell tool={tool} seoTitle={seoContent.primaryKeyword} variant="workspace">
         <ToolWorkspaceLazy tool={tool} />
       </ToolPageShell>
       <ToolSeoSections content={seoContent} toolName={tool.name} />

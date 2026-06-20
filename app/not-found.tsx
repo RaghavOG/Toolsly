@@ -1,6 +1,13 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { Container } from "@/components/layout/site-shell";
 import { Button } from "@/components/ui/button";
+import { createNoIndexMetadata } from "@/lib/seo/metadata";
+
+export const metadata: Metadata = createNoIndexMetadata(
+  "Page not found",
+  "The page you are looking for does not exist or may have been moved.",
+);
 
 export default function NotFound() {
   return (

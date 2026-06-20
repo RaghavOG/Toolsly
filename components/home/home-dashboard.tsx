@@ -31,7 +31,7 @@ function CategoryFallback() {
             return (
               <Link
                 key={category.id}
-                href={`/tools#${category.id}`}
+                href={`/tools/category/${category.id}`}
                 className="flex items-center gap-3 rounded-lg border border-border bg-card px-4 py-3 text-sm transition-colors hover:border-accent/30 hover:bg-accent-soft/30"
               >
                 <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-accent-soft text-accent">
@@ -61,10 +61,12 @@ export function HomeDashboard({ popularTools }: HomeDashboardProps) {
                 Local-first · No uploads
               </div>
               <h1 className="text-2xl font-semibold tracking-tight text-foreground sm:text-3xl">
-                What are you working on?
+                Free online developer tools
               </h1>
               <p className="mt-3 max-w-md text-sm leading-relaxed text-muted-foreground">
-                Paste JSON, a JWT, a URL, or plain text. Toolsly detects the format and opens the right tool instantly.
+                What are you working on? Paste JSON, a JWT, a URL, or plain text — Toolsly detects
+                the format and opens the right tool instantly. Everything runs locally in your
+                browser.
               </p>
 
               <div className="mt-8">

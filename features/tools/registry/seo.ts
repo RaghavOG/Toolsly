@@ -264,6 +264,33 @@ export const toolSeoBySlug: Record<string, ToolSeoConfig> = {
   },
 };
 
-export function getToolSeo(slug: string): ToolSeoConfig | undefined {
-  return toolSeoBySlug[slug];
+import { buildAutoToolSeo } from "@/lib/seo/auto-tool-seo";
+import { getToolBySlug } from "@/features/tools/registry/tools";
+
+export function getToolSeo(slug: string): ToolSeoConfig {
+  const custom = toolSeoBySlug[slug];
+  if (custom) return custom;
+
+  const tool = getToolBySlug(slug);
+  if (!tool) {
+    return buildAutoToolSeo({
+      id: slug,
+      slug,
+      name: slug.replace(/-/g, " ").replace(/\b\w/g, (char) => char.toUpperCase()),
+      description: "A free browser-based developer utility.",
+      category: "developer",
+      tags: [],
+      keywords: [slug.replace(/-/g, " ")],
+      inputType: "text",
+      outputType: "text",
+      executionMode: "sync",
+      supportsFileDrop: false,
+      supportsCopy: true,
+      supportsDownload: false,
+      featured: false,
+      status: "available",
+    });
+  }
+
+  return buildAutoToolSeo(tool);
 }
