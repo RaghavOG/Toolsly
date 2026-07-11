@@ -15,7 +15,16 @@ export const COMMON_TIMEZONES = [
   "Australia/Sydney",
 ];
 
-function formatInZone(date: Date, timeZone: string): string {
+export type TimezoneConversion = {
+  date: Date;
+  fromLabel: string;
+  toLabel: string;
+  isoUtc: string;
+  unixMs: number;
+  allZones: { zone: string; label: string }[];
+};
+
+export function formatInZone(date: Date, timeZone: string): string {
   return new Intl.DateTimeFormat("en-US", {
     timeZone,
     dateStyle: "full",
@@ -23,34 +32,58 @@ function formatInZone(date: Date, timeZone: string): string {
   }).format(date);
 }
 
-export function convertTimezone(input: string, fromZone: string, toZone: string): TransformResult {
-  if (!input.trim()) return { output: "" };
+export function convertTimezoneDetailed(
+  input: string,
+  fromZone: string,
+  toZone: string,
+): { result?: TimezoneConversion; error?: string } {
+  if (!input.trim()) return {};
 
   try {
     const parsed = Date.parse(input.includes("T") ? input : `${input}T00:00:00`);
     if (Number.isNaN(parsed)) {
-      return { output: "", error: "Could not parse date/time. Use ISO format or a readable date." };
+      return { error: "Could not parse date/time. Use ISO format or a readable date." };
     }
 
     const date = new Date(parsed);
-    const lines = [
-      `Input:    ${input.trim()}`,
-      `From:     ${formatInZone(date, fromZone)} (${fromZone})`,
-      `To:       ${formatInZone(date, toZone)} (${toZone})`,
-      "",
-      `ISO UTC:  ${date.toISOString()}`,
-      `Unix ms:  ${date.getTime()}`,
-    ];
-
-    if (fromZone !== toZone) {
-      lines.push("", "All zones:");
-      for (const zone of COMMON_TIMEZONES) {
-        lines.push(`  ${zone.padEnd(22)} ${formatInZone(date, zone)}`);
-      }
-    }
-
-    return { output: lines.join("\n") };
+    return {
+      result: {
+        date,
+        fromLabel: formatInZone(date, fromZone),
+        toLabel: formatInZone(date, toZone),
+        isoUtc: date.toISOString(),
+        unixMs: date.getTime(),
+        allZones: COMMON_TIMEZONES.map((zone) => ({
+          zone,
+          label: formatInZone(date, zone),
+        })),
+      },
+    };
   } catch {
-    return { output: "", error: "Timezone conversion failed." };
+    return { error: "Timezone conversion failed." };
   }
+}
+
+export function convertTimezone(input: string, fromZone: string, toZone: string): TransformResult {
+  const { result, error } = convertTimezoneDetailed(input, fromZone, toZone);
+  if (error) return { output: "", error };
+  if (!result) return { output: "" };
+
+  const lines = [
+    `Input:    ${input.trim()}`,
+    `From:     ${result.fromLabel} (${fromZone})`,
+    `To:       ${result.toLabel} (${toZone})`,
+    "",
+    `ISO UTC:  ${result.isoUtc}`,
+    `Unix ms:  ${result.unixMs}`,
+  ];
+
+  if (fromZone !== toZone) {
+    lines.push("", "All zones:");
+    for (const entry of result.allZones) {
+      lines.push(`  ${entry.zone.padEnd(22)} ${entry.label}`);
+    }
+  }
+
+  return { output: lines.join("\n") };
 }

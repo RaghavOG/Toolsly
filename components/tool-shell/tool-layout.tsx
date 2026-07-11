@@ -14,11 +14,11 @@ type ToolLayoutProps = {
 
 export function ToolLayout({ toolbar, actionBar, children, statusBar, footer, className }: ToolLayoutProps) {
   return (
-    <div className={cn("flex min-h-[calc(100vh-3.5rem)] flex-col bg-background", className)}>
-      <div className="flex flex-1 flex-col gap-3 px-3 py-3 sm:px-5 lg:px-6">
+    <div className={cn("flex min-h-[calc(100vh-3.5rem)] flex-col overflow-x-hidden bg-background", className)}>
+      <div className="flex min-w-0 flex-1 flex-col gap-3 px-3 py-3 sm:px-5 lg:px-6">
         {toolbar}
         {actionBar}
-        <div className="min-h-0 flex-1">{children}</div>
+        <div className="min-h-0 min-w-0 flex-1 overflow-x-hidden">{children}</div>
         {statusBar}
         {footer}
       </div>

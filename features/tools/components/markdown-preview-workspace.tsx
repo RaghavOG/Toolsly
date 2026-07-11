@@ -17,18 +17,26 @@ const SAMPLE = `# Hello Toolsly
 
 Write **markdown** on the left and preview on the right.
 
+## Features
+
 - Local-first
 - Private
 - Fast
 
+### Code
+
 \`\`\`js
 console.log("preview");
 \`\`\`
+
+> Tip: everything stays in your browser.
+
+[Open tools](/tools)
 `;
 
 export function MarkdownPreviewWorkspace({ tool }: { tool: ToolDefinition }) {
   const category = toolCategoryMap[tool.category];
-  const [input, setInput] = useState("");
+  const [input, setInput] = useState(SAMPLE);
   const [html, setHtml] = useState("");
 
   usePersistedToolState({
@@ -84,20 +92,35 @@ export function MarkdownPreviewWorkspace({ tool }: { tool: ToolDefinition }) {
       statusBar={
         <StatusBar
           left={[{ label: "Lines", value: String(input.split(/\r?\n/).length), tone: "muted" }]}
-          right={[{ label: "Status", value: input ? "Preview ready ✓" : "Waiting", tone: input ? "success" : "muted" }]}
+          right={[
+            {
+              label: "Status",
+              value: input ? "Preview ready ✓" : "Waiting",
+              tone: input ? "success" : "muted",
+            },
+          ]}
         />
       }
     >
-      <div className="grid gap-4 lg:grid-cols-2">
-        <div className="flex min-h-[420px] flex-col rounded-lg border border-border bg-card p-4">
+      <div className="grid min-w-0 gap-4 lg:grid-cols-2">
+        <div className="min-w-0 rounded-lg border border-border bg-card p-4">
           <p className="mb-2 text-sm font-medium">Markdown</p>
-          <CodeEditor value={input} onChange={setInput} language="markdown" minimap={false} wordWrap />
+          <CodeEditor
+            value={input}
+            onChange={setInput}
+            language="markdown"
+            minimap={false}
+            wordWrap
+            height={480}
+          />
         </div>
-        <div className="flex min-h-[420px] flex-col rounded-lg border border-border bg-card p-4">
+        <div className="flex min-h-[480px] min-w-0 flex-col rounded-lg border border-border bg-card p-4">
           <p className="mb-2 text-sm font-medium">Preview</p>
           <div
-            className="prose prose-invert max-w-none flex-1 overflow-auto rounded-md bg-muted/20 p-4 text-sm"
-            dangerouslySetInnerHTML={{ __html: html || "<p class='text-muted-foreground'>Preview appears here</p>" }}
+            className="markdown-preview min-w-0 flex-1 overflow-auto rounded-md bg-muted/20 p-4"
+            dangerouslySetInnerHTML={{
+              __html: html || "<p class='md-muted'>Preview appears here</p>",
+            }}
           />
         </div>
       </div>

@@ -29,6 +29,8 @@ type CodeEditorProps = {
   onCursorChange?: (position: CursorPosition) => void;
   onMount?: (editorInstance: editor.IStandaloneCodeEditor) => void;
   minimap?: boolean;
+  /** Fixed pixel height — use when the parent does not constrain height (avoids infinite page growth). */
+  height?: number | string;
   /** Tint the editor chrome — dev tools get more personality */
   accent?: "default" | "cyan" | "violet" | "emerald" | "amber";
 };
@@ -60,6 +62,7 @@ export function CodeEditor({
   onCursorChange,
   onMount,
   minimap = false,
+  height,
   accent = "default",
 }: CodeEditorProps) {
   const { resolvedTheme } = useTheme();
@@ -110,23 +113,32 @@ export function CodeEditor({
     });
   }, [monacoTheme]);
 
+  const resolvedHeight = height ?? "100%";
+  const fixedHeight =
+    typeof height === "number" ? `${height}px` : typeof height === "string" ? height : undefined;
+
   return (
     <div
       className={cn(
-        "h-full min-h-[320px] overflow-hidden rounded-lg border bg-card shadow-sm",
+        "overflow-hidden rounded-lg border bg-card shadow-sm",
+        fixedHeight ? "shrink-0" : "h-full min-h-[320px]",
         accentBorder[accent],
         className,
       )}
+      style={fixedHeight ? { height: fixedHeight } : undefined}
     >
       <MonacoEditor
-        height="100%"
+        height={resolvedHeight}
         language={language}
         value={value}
         theme={monacoTheme}
         onChange={(next) => onChange?.(next ?? "")}
         onMount={handleMount}
         loading={
-          <div className="flex h-full min-h-[320px] items-center justify-center text-sm text-muted-foreground">
+          <div
+            className="flex items-center justify-center text-sm text-muted-foreground"
+            style={{ height: fixedHeight ?? 320 }}
+          >
             Loading editor…
           </div>
         }
@@ -134,6 +146,7 @@ export function CodeEditor({
           readOnly,
           wordWrap: wordWrap ? "on" : "off",
           minimap: { enabled: minimap },
+          scrollBeyondLastLine: false,
         }}
       />
     </div>

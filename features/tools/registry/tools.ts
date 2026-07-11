@@ -1259,6 +1259,23 @@ export const tools: ToolDefinition[] = [
     featured: false,
     status: "available",
   },
+  {
+    id: "kanban-board",
+    slug: "kanban-board",
+    name: "Kanban Board",
+    description: "Drag-and-drop kanban board stored locally in your browser.",
+    category: "productivity",
+    tags: ["kanban", "board", "tasks", "drag"],
+    keywords: ["kanban board", "drag and drop board", "task board"],
+    inputType: "none",
+    outputType: "none",
+    executionMode: "sync",
+    supportsFileDrop: false,
+    supportsCopy: false,
+    supportsDownload: false,
+    featured: false,
+    status: "available",
+  },
 ];
 
 export const toolMap = Object.fromEntries(tools.map((tool) => [tool.slug, tool])) as Record<

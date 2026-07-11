@@ -39,6 +39,18 @@ function parseHsl(input: string): Rgb | null {
   return hslToRgb(h, s, l);
 }
 
+export function hslToRgbValues(h: number, s: number, l: number): Rgb {
+  return hslToRgb(h / 360, s / 100, l / 100);
+}
+
+export function rgbToHslValues(rgb: Rgb): { h: number; s: number; l: number } {
+  return rgbToHsl(rgb);
+}
+
+export function rgbToHex(rgb: Rgb): string {
+  return toHex(rgb);
+}
+
 function hslToRgb(h: number, s: number, l: number): Rgb {
   if (s === 0) {
     const v = Math.round(l * 255);

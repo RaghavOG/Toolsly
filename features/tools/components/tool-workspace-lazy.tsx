@@ -121,6 +121,14 @@ const ChecklistWorkspace = dynamic(
   { loading: WorkspaceSkeleton, ssr: false },
 );
 
+const KanbanWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/kanban-workspace").then((mod) => ({
+      default: mod.KanbanWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
 const JwtDecoderWorkspace = dynamic(
   () =>
     import("@/features/tools/components/jwt-decoder-workspace").then((mod) => ({
@@ -782,6 +790,9 @@ export function ToolWorkspaceLazy({ tool }: { tool: ToolDefinition }) {
   }
   if (tool.slug === "checklist-tool") {
     return <ChecklistWorkspace tool={tool} />;
+  }
+  if (tool.slug === "kanban-board") {
+    return <KanbanWorkspace tool={tool} />;
   }
   if (WORKSPACE_TOOL_SLUGS.has(tool.slug)) {
     return <ConfiguredToolWorkspace tool={tool} />;

@@ -53,9 +53,9 @@ export function UnitConverterWorkspace({ tool }: { tool: ToolDefinition }) {
           <button key={c.id} type="button" onClick={() => pickCategory(c.id)} className={cn("rounded px-2.5 py-1 text-xs font-medium", category === c.id ? "bg-orange-600 text-white" : "bg-muted/60 text-muted-foreground")}>{c.label}</button>
         ))}</div>
         <input value={input} onChange={(e) => setInput(e.target.value)} className="rounded-xl border border-orange-500/30 bg-[#0d1117] px-4 py-3 text-center font-mono text-2xl text-orange-200 focus:outline-none" />
-        <div className="grid gap-3 sm:grid-cols-2">
-          <select value={fromUnit} onChange={(e) => setFromUnit(e.target.value)} className="rounded-lg border border-border/60 bg-card px-3 py-2 text-sm">{units.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}</select>
-          <select value={toUnit} onChange={(e) => setToUnit(e.target.value)} className="rounded-lg border border-border/60 bg-card px-3 py-2 text-sm">{units.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}</select>
+        <div className="grid min-w-0 gap-3 sm:grid-cols-2">
+          <select value={fromUnit} onChange={(e) => setFromUnit(e.target.value)} className="w-full min-w-0 max-w-full rounded-lg border border-border/60 bg-card px-3 py-2 text-sm">{units.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}</select>
+          <select value={toUnit} onChange={(e) => setToUnit(e.target.value)} className="w-full min-w-0 max-w-full rounded-lg border border-border/60 bg-card px-3 py-2 text-sm">{units.map((u) => <option key={u.id} value={u.id}>{u.label}</option>)}</select>
         </div>
         {result.error ? <p className="text-destructive">{result.error}</p> : value ? (
           <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-6 py-8 text-center">

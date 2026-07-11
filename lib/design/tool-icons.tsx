@@ -6,6 +6,7 @@ import {
   CheckSquare,
   Clock3,
   Code2,
+  Columns3,
   Database,
   FileCode2,
   Fingerprint,
@@ -124,6 +125,7 @@ const toolIconMap: Record<string, LucideIcon> = {
   "countdown-timer": Timer,
   "pomodoro-timer": Timer,
   "checklist-tool": CheckSquare,
+  "kanban-board": Columns3,
 };
 
 export function getToolIcon(slug: string): LucideIcon {
