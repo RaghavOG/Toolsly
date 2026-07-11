@@ -17,16 +17,18 @@ export function ToolCard({ tool, className }: ToolCardProps) {
 
   return (
     <Link href={`/tools/${tool.slug}`} className={cn("group block", className)}>
-      <Card className="h-full border-border bg-card p-4 transition-colors hover:border-accent/25 hover:bg-accent-soft/10">
+      <Card className="tool-tile h-full rounded-2xl border-border bg-card/90 p-4 backdrop-blur-sm hover:border-accent/30 hover:bg-accent-soft/10">
         <CardHeader className="p-0">
           <div className="mb-3 flex items-start justify-between gap-3">
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-accent-soft text-accent">
+            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-soft text-accent">
               <Icon className="size-5" />
             </span>
             <Badge variant="secondary">{category.name}</Badge>
           </div>
-          <CardTitle className="transition-colors group-hover:text-accent">{tool.name}</CardTitle>
-          <CardDescription>{tool.description}</CardDescription>
+          <CardTitle className="font-heading tracking-tight transition-colors group-hover:text-accent">
+            {tool.name}
+          </CardTitle>
+          <CardDescription className="leading-relaxed">{tool.description}</CardDescription>
         </CardHeader>
       </Card>
     </Link>

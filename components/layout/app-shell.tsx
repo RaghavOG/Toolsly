@@ -14,7 +14,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const isWorkspaceTool = pathname?.startsWith("/tools/") && pathname !== "/tools";
 
   return (
-    <div className="flex min-h-screen bg-background">
+    <div className="app-canvas flex min-h-screen">
       {/* Desktop sidebar — fixed to viewport, scrolls internally */}
       <div className="sticky top-0 hidden h-svh shrink-0 lg:block">
         <AppSidebar />

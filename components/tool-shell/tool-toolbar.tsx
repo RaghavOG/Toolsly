@@ -45,19 +45,22 @@ export function ToolToolbar({
 
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div className="flex min-w-0 items-start gap-3">
-          <div className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-border bg-accent-soft text-accent">
+          <div className="mt-0.5 flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border bg-accent-soft text-accent shadow-sm">
             {icon}
           </div>
           <div className="min-w-0">
-            <h1 className="text-lg font-semibold tracking-tight text-foreground">{title}</h1>
+            <h1 className="font-heading text-xl font-semibold tracking-tight text-foreground">
+              {title}
+            </h1>
             {description ? (
-              <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">{description}</p>
+              <p className="mt-1 max-w-xl text-sm leading-relaxed text-muted-foreground">
+                {description}
+              </p>
             ) : null}
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1.5">
-          {actions}
+        <div className="flex shrink-0 items-center gap-1.5">{actions}
           <FavoriteButton slug={slug} size="sm" />
         </div>
       </div>

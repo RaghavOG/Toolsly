@@ -72,13 +72,13 @@ export function AppSidebar({ mobile = false }: AppSidebarProps) {
   return (
     <aside
       className={cn(
-        "flex h-svh min-h-0 flex-col border-r border-border bg-background transition-[width] duration-200 ease-out",
+        "flex h-svh min-h-0 flex-col border-r border-sidebar-border bg-sidebar/90 backdrop-blur-xl transition-[width] duration-200 ease-out",
         mobile ? "w-64" : isCollapsed ? "w-[3.25rem]" : "w-64",
       )}
     >
       <div
         className={cn(
-          "flex h-14 shrink-0 items-center border-b border-border",
+          "flex h-14 shrink-0 items-center border-b border-sidebar-border",
           isCollapsed ? "justify-center px-2" : "gap-2.5 px-4",
         )}
       >

@@ -28,7 +28,12 @@ export function BrandLogo({
         priority
       />
       {withName ? (
-        <span className={cn("font-semibold tracking-tight text-foreground", nameClassName)}>
+        <span
+          className={cn(
+            "font-heading text-[0.95rem] font-semibold tracking-tight text-foreground",
+            nameClassName,
+          )}
+        >
           {siteConfig.name}
         </span>
       ) : null}

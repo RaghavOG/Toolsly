@@ -30,7 +30,7 @@ export function SiteHeader() {
   const setMobileOpen = useSidebarStore((s) => s.setMobileOpen);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/90 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-border/80 bg-background/75 backdrop-blur-xl">
       <Container className="flex h-14 items-center gap-2 sm:gap-3">
         {/* Mobile menu */}
         <button

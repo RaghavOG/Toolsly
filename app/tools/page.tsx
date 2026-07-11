@@ -26,19 +26,19 @@ export default function ToolsIndexPage() {
       <ToolsIndexJsonLd />
       <Container as="section" className="py-10">
         <div className="mb-10 max-w-3xl">
-          <h1 className="text-3xl font-semibold tracking-tight text-text-primary sm:text-4xl">
+          <h1 className="font-heading text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
             Free online developer tools
           </h1>
-          <p className="mt-3 text-lg text-text-secondary">
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
             {availableTools.length} free utilities — everything runs locally in your browser. No
             uploads, no accounts, no tracking of your input.
           </p>
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-5 flex flex-wrap gap-2">
             {toolCategories.map((category) => (
               <Link
                 key={category.id}
                 href={`/tools/category/${category.id}`}
-                className="inline-flex rounded-lg border border-border bg-bg-secondary px-3 py-1.5 text-sm text-text-secondary transition-colors hover:border-accent/40 hover:text-accent"
+                className="inline-flex rounded-full border border-border bg-card/80 px-3.5 py-1.5 text-sm text-muted-foreground transition-colors hover:border-accent/40 hover:text-accent"
               >
                 {category.name}
               </Link>
