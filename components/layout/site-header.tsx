@@ -6,7 +6,6 @@ import { BrandLogo } from "@/components/brand/brand-logo";
 import { useCommandPalette } from "@/components/command-palette/command-palette-provider";
 import { SearchTrigger } from "@/components/layout/search-trigger";
 import { ThemeToggle } from "@/components/theme/theme-toggle";
-import { AiSettingsButton } from "@/components/settings/ai-settings-dialog";
 import { useSidebarStore } from "@/lib/stores/sidebar-store";
 import { cn } from "@/lib/utils";
 
@@ -83,7 +82,6 @@ export function SiteHeader() {
           >
             All tools
           </Link>
-          <AiSettingsButton />
           <ThemeToggle />
         </nav>
       </Container>
