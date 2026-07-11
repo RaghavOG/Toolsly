@@ -38,14 +38,21 @@ type Card = { id: string; text: string };
 type Column = { id: string; title: string; color: ColumnColor; cards: Card[] };
 type Board = { columns: Column[] };
 
-const COLUMN_COLORS: { id: ColumnColor; label: string; swatch: string; header: string; ring: string }[] = [
-  { id: "slate", label: "Slate", swatch: "bg-slate-400", header: "border-t-slate-400", ring: "ring-slate-400/40" },
-  { id: "cyan", label: "Cyan", swatch: "bg-cyan-400", header: "border-t-cyan-400", ring: "ring-cyan-400/40" },
-  { id: "violet", label: "Violet", swatch: "bg-violet-400", header: "border-t-violet-400", ring: "ring-violet-400/40" },
-  { id: "emerald", label: "Emerald", swatch: "bg-emerald-400", header: "border-t-emerald-400", ring: "ring-emerald-400/40" },
-  { id: "amber", label: "Amber", swatch: "bg-amber-400", header: "border-t-amber-400", ring: "ring-amber-400/40" },
-  { id: "rose", label: "Rose", swatch: "bg-rose-400", header: "border-t-rose-400", ring: "ring-rose-400/40" },
-  { id: "blue", label: "Blue", swatch: "bg-blue-400", header: "border-t-blue-400", ring: "ring-blue-400/40" },
+const COLUMN_COLORS: {
+  id: ColumnColor;
+  label: string;
+  swatch: string;
+  accent: string;
+  soft: string;
+  ring: string;
+}[] = [
+  { id: "slate", label: "Slate", swatch: "#94a3b8", accent: "#64748b", soft: "rgba(100, 116, 139, 0.12)", ring: "ring-slate-400/40" },
+  { id: "cyan", label: "Cyan", swatch: "#22d3ee", accent: "#06b6d4", soft: "rgba(6, 182, 212, 0.12)", ring: "ring-cyan-400/40" },
+  { id: "violet", label: "Violet", swatch: "#a78bfa", accent: "#8b5cf6", soft: "rgba(139, 92, 246, 0.12)", ring: "ring-violet-400/40" },
+  { id: "emerald", label: "Emerald", swatch: "#34d399", accent: "#10b981", soft: "rgba(16, 185, 129, 0.12)", ring: "ring-emerald-400/40" },
+  { id: "amber", label: "Amber", swatch: "#fbbf24", accent: "#f59e0b", soft: "rgba(245, 158, 11, 0.14)", ring: "ring-amber-400/40" },
+  { id: "rose", label: "Rose", swatch: "#fb7185", accent: "#f43f5e", soft: "rgba(244, 63, 94, 0.12)", ring: "ring-rose-400/40" },
+  { id: "blue", label: "Blue", swatch: "#60a5fa", accent: "#3b82f6", soft: "rgba(59, 130, 246, 0.12)", ring: "ring-blue-400/40" },
 ];
 
 const colorMeta = Object.fromEntries(COLUMN_COLORS.map((c) => [c.id, c])) as Record<
@@ -118,35 +125,36 @@ function findContainer(board: Board, id: string): string | null {
 function CardFace({
   text,
   onDelete,
-  dragHandleProps,
+  dragProps,
   isDragging,
 }: {
   text: string;
   onDelete?: () => void;
-  dragHandleProps?: React.HTMLAttributes<HTMLButtonElement>;
+  dragProps?: React.HTMLAttributes<HTMLDivElement>;
   isDragging?: boolean;
 }) {
   return (
     <div
+      {...dragProps}
       className={cn(
-        "group flex items-start gap-2 rounded-xl border border-border bg-card px-2.5 py-2.5 shadow-sm transition-shadow",
+        "group flex cursor-grab touch-none items-start gap-2 rounded-xl border border-border bg-card px-2.5 py-2.5 shadow-sm transition-shadow active:cursor-grabbing",
         isDragging && "shadow-lg ring-2 ring-accent/30",
+        dragProps?.className,
       )}
     >
-      <button
-        type="button"
-        className="mt-0.5 cursor-grab touch-none text-muted-foreground/70 hover:text-foreground active:cursor-grabbing"
-        aria-label="Drag card"
-        {...dragHandleProps}
-      >
+      <span className="mt-0.5 text-muted-foreground/70" aria-hidden>
         <GripVertical className="size-3.5" />
-      </button>
+      </span>
       <p className="min-w-0 flex-1 text-sm leading-relaxed">{text}</p>
       {onDelete ? (
         <button
           type="button"
-          onClick={onDelete}
-          className="shrink-0 text-muted-foreground opacity-0 transition group-hover:opacity-100 hover:text-destructive"
+          onClick={(e) => {
+            e.stopPropagation();
+            onDelete();
+          }}
+          onPointerDown={(e) => e.stopPropagation()}
+          className="shrink-0 cursor-pointer text-muted-foreground opacity-0 transition group-hover:opacity-100 hover:text-destructive"
           aria-label="Delete card"
         >
           <Trash2 className="size-3.5" />
@@ -181,7 +189,7 @@ function SortableCard({
         text={card.text}
         onDelete={onDelete}
         isDragging={isDragging}
-        dragHandleProps={{ ...attributes, ...listeners }}
+        dragProps={{ ...attributes, ...listeners }}
       />
     </div>
   );
@@ -213,7 +221,7 @@ function SortableColumn({
     data: { type: "column" },
   });
   const [colorOpen, setColorOpen] = useState(false);
-  const meta = colorMeta[column.color];
+  const meta = colorMeta[column.color] ?? colorMeta.slate;
 
   return (
     <section
@@ -221,66 +229,93 @@ function SortableColumn({
       style={{
         transform: CSS.Transform.toString(transform),
         transition,
+        borderTopColor: meta.accent,
+        backgroundColor: meta.soft,
       }}
       className={cn(
-        "flex h-[min(70vh,640px)] w-72 shrink-0 flex-col overflow-hidden rounded-2xl border border-border bg-muted/20 border-t-4 shadow-sm",
-        meta.header,
+        "flex h-[min(70vh,640px)] w-72 shrink-0 flex-col overflow-visible rounded-2xl border border-border border-t-4 shadow-sm",
         isDragging && "opacity-60 shadow-xl ring-2 ring-accent/20",
         isOver && cn("ring-2", meta.ring),
       )}
     >
-      <header className="flex shrink-0 items-start gap-1 border-b border-border px-2 py-2.5">
-        <button
-          type="button"
-          className="mt-1 cursor-grab touch-none rounded p-1 text-muted-foreground hover:bg-muted hover:text-foreground active:cursor-grabbing"
-          aria-label="Drag column"
-          {...attributes}
-          {...listeners}
-        >
+      <header
+        className="relative z-10 flex shrink-0 cursor-grab touch-none items-start gap-1 rounded-t-[0.9rem] border-b border-border px-2 py-2.5 active:cursor-grabbing"
+        style={{ backgroundColor: meta.soft }}
+        {...attributes}
+        {...listeners}
+      >
+        <span className="mt-1 rounded p-1 text-muted-foreground" aria-hidden>
           <GripVertical className="size-4" />
-        </button>
+        </span>
         <div className="min-w-0 flex-1">
           <input
             value={column.title}
             onChange={(e) => onTitleChange(e.target.value)}
-            className="w-full min-w-0 bg-transparent text-sm font-semibold outline-none"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={(e) => e.stopPropagation()}
+            className="w-full min-w-0 cursor-text bg-transparent text-sm font-semibold outline-none"
           />
           <p className="text-xs text-muted-foreground">{column.cards.length} cards</p>
         </div>
-        <div className="relative flex items-center">
+        <div
+          className="relative z-30 flex items-center"
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => e.stopPropagation()}
+        >
           <Button
+            type="button"
             variant="ghost"
             size="sm"
-            onClick={() => setColorOpen((open) => !open)}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setColorOpen((open) => !open);
+            }}
             aria-label="Column color"
+            className="cursor-pointer"
           >
+            <span
+              className="mr-1 size-3 rounded-full border border-border"
+              style={{ backgroundColor: meta.swatch }}
+            />
             <Palette className="size-3.5" />
           </Button>
           <Button
+            type="button"
             variant="ghost"
             size="sm"
-            onClick={onRemoveColumn}
+            onClick={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              onRemoveColumn();
+            }}
             disabled={!canDelete}
             aria-label={`Delete ${column.title}`}
+            className="cursor-pointer"
           >
             <Trash2 className="size-3.5" />
           </Button>
           {colorOpen ? (
-            <div className="absolute top-9 right-0 z-20 flex gap-1.5 rounded-xl border border-border bg-card p-2 shadow-lg">
+            <div
+              className="absolute top-9 right-0 z-50 flex gap-1.5 rounded-xl border border-border bg-card p-2 shadow-lg"
+              onPointerDown={(e) => e.stopPropagation()}
+            >
               {COLUMN_COLORS.map((color) => (
                 <button
                   key={color.id}
                   type="button"
                   title={color.label}
-                  onClick={() => {
+                  onClick={(e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
                     onColorChange(color.id);
                     setColorOpen(false);
                   }}
                   className={cn(
-                    "size-5 rounded-full transition hover:scale-110",
-                    color.swatch,
-                    column.color === color.id && "ring-2 ring-offset-2 ring-offset-card ring-foreground/40",
+                    "size-6 cursor-pointer rounded-full border border-black/10 transition hover:scale-110",
+                    column.color === color.id && "ring-2 ring-offset-2 ring-offset-card ring-foreground/50",
                   )}
+                  style={{ backgroundColor: color.swatch }}
                 />
               ))}
             </div>
@@ -303,7 +338,7 @@ function SortableColumn({
         </SortableContext>
       </div>
 
-      <div className="shrink-0 border-t border-border p-2.5">
+      <div className="shrink-0 rounded-b-2xl border-t border-border bg-background/40 p-2.5">
         <div className="flex gap-2">
           <Input
             value={draft}
@@ -328,6 +363,9 @@ export function KanbanWorkspace({ tool }: { tool: ToolDefinition }) {
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [activeId, setActiveId] = useState<string | null>(null);
   const [activeType, setActiveType] = useState<"card" | "column" | null>(null);
+  const [columnDialogOpen, setColumnDialogOpen] = useState(false);
+  const [newColumnTitle, setNewColumnTitle] = useState("New column");
+  const [newColumnColor, setNewColumnColor] = useState<ColumnColor>("slate");
 
   useEffect(() => {
     setBoard(loadBoard());
@@ -387,20 +425,27 @@ export function KanbanWorkspace({ tool }: { tool: ToolDefinition }) {
     });
   };
 
-  const addColumn = () => {
-    const title = window.prompt("Column name", "New column");
-    if (!title?.trim()) return;
+  const openColumnDialog = () => {
+    setNewColumnTitle("New column");
+    setNewColumnColor(COLUMN_COLORS[board.columns.length % COLUMN_COLORS.length].id);
+    setColumnDialogOpen(true);
+  };
+
+  const confirmAddColumn = () => {
+    const title = newColumnTitle.trim();
+    if (!title) return;
     persist({
       columns: [
         ...board.columns,
         {
           id: crypto.randomUUID(),
-          title: title.trim(),
-          color: COLUMN_COLORS[board.columns.length % COLUMN_COLORS.length].id,
+          title,
+          color: newColumnColor,
           cards: [],
         },
       ],
     });
+    setColumnDialogOpen(false);
   };
 
   const removeColumn = (columnId: string) => {
@@ -515,7 +560,7 @@ export function KanbanWorkspace({ tool }: { tool: ToolDefinition }) {
           icon={<Columns3 className="size-5" />}
           breadcrumb={[{ label: category.name, href: "/tools" }, { label: tool.name }]}
           actions={
-            <Button variant="outline" size="sm" onClick={addColumn}>
+            <Button variant="outline" size="sm" onClick={openColumnDialog}>
               <Plus className="size-3.5" />
               Column
             </Button>
@@ -567,10 +612,11 @@ export function KanbanWorkspace({ tool }: { tool: ToolDefinition }) {
           {activeCard ? <CardFace text={activeCard.text} isDragging /> : null}
           {activeColumn ? (
             <div
-              className={cn(
-                "flex h-[min(70vh,640px)] w-72 flex-col overflow-hidden rounded-2xl border border-border bg-card/95 border-t-4 shadow-2xl backdrop-blur",
-                colorMeta[activeColumn.color].header,
-              )}
+              className="flex h-[min(70vh,640px)] w-72 flex-col overflow-hidden rounded-2xl border border-border border-t-4 bg-card/95 shadow-2xl backdrop-blur"
+              style={{
+                borderTopColor: colorMeta[activeColumn.color]?.accent ?? "#64748b",
+                backgroundColor: colorMeta[activeColumn.color]?.soft,
+              }}
             >
               <div className="border-b border-border px-3 py-3">
                 <p className="text-sm font-semibold">{activeColumn.title}</p>
@@ -580,6 +626,79 @@ export function KanbanWorkspace({ tool }: { tool: ToolDefinition }) {
           ) : null}
         </DragOverlay>
       </DndContext>
+
+      {columnDialogOpen ? (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+          <button
+            type="button"
+            aria-label="Close dialog"
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm"
+            onClick={() => setColumnDialogOpen(false)}
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="new-column-title"
+            className="relative z-10 w-full max-w-md rounded-2xl border border-border bg-card p-5 shadow-2xl"
+          >
+            <h2 id="new-column-title" className="text-lg font-semibold text-foreground">
+              Add column
+            </h2>
+            <p className="mt-1 text-sm text-muted-foreground">
+              Name your column and pick a color.
+            </p>
+
+            <div className="mt-4 space-y-4">
+              <div className="space-y-1.5">
+                <label htmlFor="column-name" className="text-sm font-medium">
+                  Column name
+                </label>
+                <Input
+                  id="column-name"
+                  autoFocus
+                  value={newColumnTitle}
+                  onChange={(e) => setNewColumnTitle(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter") confirmAddColumn();
+                    if (e.key === "Escape") setColumnDialogOpen(false);
+                  }}
+                  placeholder="e.g. Backlog"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <p className="text-sm font-medium">Color</p>
+                <div className="flex flex-wrap gap-2">
+                  {COLUMN_COLORS.map((color) => (
+                    <button
+                      key={color.id}
+                      type="button"
+                      title={color.label}
+                      onClick={() => setNewColumnColor(color.id)}
+                      className={cn(
+                        "size-7 rounded-full border border-black/10 transition hover:scale-110",
+                        newColumnColor === color.id &&
+                          "ring-2 ring-offset-2 ring-offset-card ring-foreground/50",
+                      )}
+                      style={{ backgroundColor: color.swatch }}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-2">
+              <Button variant="outline" onClick={() => setColumnDialogOpen(false)}>
+                Cancel
+              </Button>
+              <Button onClick={confirmAddColumn} disabled={!newColumnTitle.trim()}>
+                <Plus className="size-3.5" />
+                Add column
+              </Button>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </ToolLayout>
   );
 }
