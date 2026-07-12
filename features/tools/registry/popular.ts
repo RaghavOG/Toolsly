@@ -1,7 +1,7 @@
 import type { ToolDefinition } from "@/features/tools/types";
 import { toolMap } from "@/features/tools/registry/tools";
 
-/** Top 8 most-used tools — visible without scrolling on home (available only). */
+/** Top tools — visible without scrolling on home (available only). */
 export const popularToolSlugs = [
   "json-formatter",
   "base64",
@@ -9,7 +9,7 @@ export const popularToolSlugs = [
   "uuid-generator",
   "regex-tester",
   "password-generator",
-  "csv-viewer",
+  "kanban-board",
   "url-encode",
 ] as const;
 

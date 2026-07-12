@@ -1273,7 +1273,7 @@ export const tools: ToolDefinition[] = [
     supportsFileDrop: false,
     supportsCopy: false,
     supportsDownload: false,
-    featured: false,
+    featured: true,
     status: "available",
   },
 ];
