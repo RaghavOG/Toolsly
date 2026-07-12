@@ -36,7 +36,6 @@ import {
   Timer,
   Type,
   Undo2,
-  Webhook,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
@@ -117,7 +116,7 @@ const toolIconMap: Record<string, LucideIcon> = {
   "json-diff-viewer": GitCompare,
   "typescript-to-json-schema": Code2,
   "rest-request-builder": Send,
-  "webhook-tester": Webhook,
+  // "webhook-tester": Webhook,
   "character-counter": Type,
   "secure-notes": NotebookPen,
   "timezone-converter": Globe,

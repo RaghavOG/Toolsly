@@ -608,9 +608,9 @@ export function ToolWorkspaceLazy({ tool }: { tool: ToolDefinition }) {
   if (tool.slug === "rest-request-builder") {
     return <RestRequestBuilderWorkspace tool={tool} />;
   }
-  if (tool.slug === "webhook-tester") {
-    return <RestRequestBuilderWorkspace tool={tool} mode="webhook" />;
-  }
+  // if (tool.slug === "webhook-tester") {
+  //   return <RestRequestBuilderWorkspace tool={tool} mode="webhook" />;
+  // }
   if (tool.slug === "secure-notes") {
     return <SecureNotesWorkspace tool={tool} />;
   }
