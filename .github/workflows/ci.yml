@@ -74,7 +74,7 @@ jobs:
         run: npm run build
         env:
           NEXT_PUBLIC_APP_NAME: Toolsly
-          NEXT_PUBLIC_APP_URL: https://example.com
+          NEXT_PUBLIC_APP_URL: https://toolsly.dev
           NEXT_PUBLIC_ANALYTICS_ENABLED: "false"
 
   security-audit:
@@ -123,7 +123,7 @@ jobs:
           cache-to: type=gha,mode=max
           build-args: |
             NEXT_PUBLIC_APP_NAME=Toolsly
-            NEXT_PUBLIC_APP_URL=https://example.com
+            NEXT_PUBLIC_APP_URL=https://toolsly.dev
             NEXT_PUBLIC_ANALYTICS_ENABLED=false
 
       - name: Smoke test container

@@ -1,3 +1,4 @@
+import { availableTools } from "@/features/tools/registry";
 import { siteConfig } from "@/lib/config/site";
 import { absoluteUrl } from "@/lib/seo/urls";
 import type { ToolDefinition } from "@/features/tools/types";
@@ -7,15 +8,25 @@ export function buildOrganizationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
+    "@id": `${siteConfig.productionUrl}/#organization`,
     name: siteConfig.name,
-    url: siteConfig.url,
-    logo: absoluteUrl(siteConfig.icon),
+    url: siteConfig.productionUrl,
+    logo: {
+      "@type": "ImageObject",
+      url: absoluteUrl(siteConfig.icon),
+    },
+    image: absoluteUrl(siteConfig.icon),
     description: siteConfig.description,
     sameAs: [siteConfig.links.github, siteConfig.links.linkedin],
     founder: {
       "@type": "Person",
       name: siteConfig.author.name,
       url: siteConfig.links.authorGithub,
+    },
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer support",
+      url: siteConfig.links.github,
     },
   };
 }
@@ -24,22 +35,14 @@ export function buildWebSiteSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
+    "@id": `${siteConfig.productionUrl}/#website`,
     name: siteConfig.name,
-    url: siteConfig.url,
+    alternateName: ["Toolsly.dev", "Toolsly Developer Tools"],
+    url: siteConfig.productionUrl,
     description: siteConfig.description,
     inLanguage: "en-US",
     publisher: {
-      "@type": "Organization",
-      name: siteConfig.name,
-      url: siteConfig.url,
-    },
-    potentialAction: {
-      "@type": "SearchAction",
-      target: {
-        "@type": "EntryPoint",
-        urlTemplate: `${siteConfig.url}/tools?q={search_term_string}`,
-      },
-      "query-input": "required name=search_term_string",
+      "@id": `${siteConfig.productionUrl}/#organization`,
     },
   };
 }
@@ -48,22 +51,39 @@ export function buildWebApplicationSchema() {
   return {
     "@context": "https://schema.org",
     "@type": "WebApplication",
+    "@id": `${siteConfig.productionUrl}/#app`,
     name: siteConfig.name,
+    alternateName: "Toolsly.dev",
     description: siteConfig.description,
-    url: siteConfig.url,
+    url: siteConfig.productionUrl,
     image: absoluteUrl(siteConfig.icon),
     applicationCategory: "DeveloperApplication",
+    applicationSubCategory: "DeveloperTools",
     operatingSystem: "Any",
     browserRequirements: "Requires a modern web browser with JavaScript enabled.",
+    isAccessibleForFree: true,
     offers: {
       "@type": "Offer",
       price: "0",
       priceCurrency: "USD",
     },
+    featureList: [
+      "JSON formatter and validator",
+      "Base64 encode and decode",
+      "JWT decoder",
+      "UUID generator",
+      "Regex tester",
+      "Password generator",
+      "Local-first browser processing",
+      `${availableTools.length}+ free developer utilities`,
+    ],
     author: {
       "@type": "Person",
       name: siteConfig.author.name,
       url: siteConfig.links.authorGithub,
+    },
+    publisher: {
+      "@id": `${siteConfig.productionUrl}/#organization`,
     },
   };
 }
@@ -75,11 +95,17 @@ export function buildSoftwareApplicationSchema(tool: ToolDefinition, seo: ToolSe
     name: tool.name,
     description: seo.metaDescription,
     url: absoluteUrl(`/tools/${tool.slug}`),
+    image: absoluteUrl(`/tools/${tool.slug}/opengraph-image`),
     applicationCategory: "DeveloperApplication",
     operatingSystem: "Any",
+    isAccessibleForFree: true,
     offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     featureList: [seo.primaryKeyword, ...seo.secondaryKeywords.slice(0, 5)].join(", "),
-    isAccessibleForFree: true,
+    publisher: {
+      "@type": "Organization",
+      name: siteConfig.name,
+      url: siteConfig.productionUrl,
+    },
   };
 }
 
@@ -158,7 +184,7 @@ export function buildCollectionPageSchema(
     isPartOf: {
       "@type": "WebSite",
       name: siteConfig.name,
-      url: siteConfig.url,
+      url: siteConfig.productionUrl,
     },
     mainEntity: buildItemListSchema(name, description, tools),
   };
@@ -169,11 +195,11 @@ export function buildHomeFaqSchema() {
     {
       question: "What is Toolsly?",
       answer:
-        "Toolsly is a local-first developer utility workspace with free online tools for JSON, encoding, text, security, and productivity — all running in your browser.",
+        "Toolsly (toolsly.dev) is a local-first developer utility workspace with free online tools for JSON, encoding, text, security, and productivity — all running in your browser.",
     },
     {
       question: "Is Toolsly free?",
-      answer: "Yes. Every tool is free with no account, no uploads, and no usage limits.",
+      answer: "Yes. Every tool on toolsly.dev is free with no account, no uploads, and no usage limits.",
     },
     {
       question: "Does Toolsly upload my data?",
@@ -183,7 +209,11 @@ export function buildHomeFaqSchema() {
     {
       question: "What tools are available on Toolsly?",
       answer:
-        "Toolsly includes JSON formatters, Base64 and URL encoders, JWT decoders, UUID generators, regex testers, password generators, hash tools, and dozens more developer utilities.",
+        "Toolsly includes JSON formatters, Base64 and URL encoders, JWT decoders, UUID generators, regex testers, password generators, hash tools, kanban boards, and dozens more developer utilities.",
+    },
+    {
+      question: "What is the official Toolsly website?",
+      answer: "The official website is https://toolsly.dev.",
     },
   ]);
 }

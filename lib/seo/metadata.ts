@@ -14,12 +14,17 @@ type PageMetadataInput = {
 };
 
 const defaultKeywords = [
+  "toolsly",
+  "toolsly.dev",
   "developer tools",
   "online dev tools",
+  "free developer tools",
   "browser utilities",
   "local-first tools",
-  "free developer utilities",
   "privacy-first tools",
+  "json formatter online",
+  "jwt decoder online",
+  "base64 encode decode",
 ];
 
 function buildTwitterMetadata(title: string, description: string, ogImage: string) {
@@ -70,6 +75,7 @@ export function createPageMetadata({
 }: PageMetadataInput = {}): Metadata {
   const pageTitle = title ? `${title} | ${siteConfig.name}` : `${siteConfig.name} — ${siteConfig.tagline}`;
   const mergedKeywords = [...new Set([...keywords, ...defaultKeywords])];
+  const canonical = canonicalUrl(path);
 
   return {
     metadataBase: new URL(siteConfig.url),
@@ -81,11 +87,24 @@ export function createPageMetadata({
     creator: siteConfig.author.name,
     publisher: siteConfig.name,
     category: "technology",
-    alternates: { canonical: canonicalUrl(path) },
+    referrer: "origin-when-cross-origin",
+    formatDetection: {
+      email: false,
+      address: false,
+      telephone: false,
+    },
+    alternates: {
+      canonical,
+      languages: {
+        "en-US": canonical,
+        "x-default": canonical,
+      },
+    },
     verification: getVerificationMetadata(),
     icons: {
       icon: [{ url: siteConfig.icon, type: "image/png" }],
       apple: [{ url: siteConfig.icon, type: "image/png" }],
+      shortcut: siteConfig.icon,
     },
     openGraph: buildOpenGraphMetadata(pageTitle, description, path, ogImage),
     twitter: buildTwitterMetadata(pageTitle, description, ogImage),
@@ -102,6 +121,9 @@ export function createPageMetadata({
             "max-video-preview": -1,
           },
         },
+    other: {
+      "application-name": siteConfig.name,
+    },
   };
 }
 
@@ -109,10 +131,20 @@ export function createToolMetadata(tool: ToolDefinition): Metadata {
   const seo = getToolSeo(tool.slug);
   const title = seo.metaTitle;
   const description = seo.metaDescription;
-  const keywords = [seo.primaryKeyword, ...seo.secondaryKeywords, ...tool.keywords, ...tool.tags];
+  const keywords = [
+    seo.primaryKeyword,
+    ...seo.secondaryKeywords,
+    ...tool.keywords,
+    ...tool.tags,
+    "toolsly",
+    "toolsly.dev",
+    "online tool",
+    "free browser tool",
+  ];
   const path = `/tools/${tool.slug}`;
   const pageTitle = `${title} | ${siteConfig.name}`;
   const ogImage = `/tools/${tool.slug}/opengraph-image`;
+  const canonical = canonicalUrl(path);
 
   return {
     metadataBase: new URL(siteConfig.url),
@@ -120,13 +152,26 @@ export function createToolMetadata(tool: ToolDefinition): Metadata {
     description,
     keywords: [...new Set(keywords)],
     applicationName: siteConfig.name,
-    alternates: { canonical: canonicalUrl(path) },
+    authors: [{ name: siteConfig.author.name, url: siteConfig.links.authorGithub }],
+    creator: siteConfig.author.name,
+    publisher: siteConfig.name,
+    category: "technology",
+    alternates: {
+      canonical,
+      languages: {
+        "en-US": canonical,
+        "x-default": canonical,
+      },
+    },
     verification: getVerificationMetadata(),
     icons: {
       icon: [{ url: siteConfig.icon, type: "image/png" }],
       apple: [{ url: siteConfig.icon, type: "image/png" }],
     },
-    openGraph: buildOpenGraphMetadata(title, description, path, ogImage),
+    openGraph: {
+      ...buildOpenGraphMetadata(title, description, path, ogImage),
+      type: "article",
+    },
     twitter: buildTwitterMetadata(title, description, ogImage),
     robots: {
       index: true,
@@ -136,6 +181,7 @@ export function createToolMetadata(tool: ToolDefinition): Metadata {
         follow: true,
         "max-image-preview": "large",
         "max-snippet": -1,
+        "max-video-preview": -1,
       },
     },
   };
@@ -148,11 +194,12 @@ export function createCategoryMetadata(
   toolCount: number,
 ): Metadata {
   const title = `${categoryName} Tools Online (Free & Private)`;
-  const description = `${toolCount} free ${categoryName.toLowerCase()} tools — ${categoryDescription} All run locally in your browser. No uploads, no sign-up.`;
+  const description = `${toolCount} free ${categoryName.toLowerCase()} tools on toolsly.dev — ${categoryDescription} All run locally in your browser. No uploads, no sign-up.`;
   const path = `/tools/category/${categoryId}`;
   const keywords = [
     `${categoryName.toLowerCase()} tools online`,
     `free ${categoryName.toLowerCase()} utilities`,
+    "toolsly",
     "browser tools",
     "local-first",
   ];

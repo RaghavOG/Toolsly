@@ -1,0 +1,26 @@
+# Toolsly
+
+> Free local-first developer tools that run entirely in your browser.
+
+- Site: https://toolsly.dev
+- Docs: https://toolsly.dev/tools
+- GitHub: https://github.com/RaghavOG/Toolsly
+
+## What is Toolsly?
+
+Toolsly is a privacy-first utility workspace for developers. Paste JSON, JWTs, URLs, or text — tools run locally with no uploads and no account.
+
+## Popular tools
+
+- JSON Formatter: https://toolsly.dev/tools/json-formatter
+- Base64 Encode/Decode: https://toolsly.dev/tools/base64
+- JWT Decoder: https://toolsly.dev/tools/jwt-decoder
+- UUID Generator: https://toolsly.dev/tools/uuid-generator
+- Regex Tester: https://toolsly.dev/tools/regex-tester
+- Password Generator: https://toolsly.dev/tools/password-generator
+- Kanban Board: https://toolsly.dev/tools/kanban-board
+
+## Optional
+
+- Sitemap: https://toolsly.dev/sitemap.xml
+- Robots: https://toolsly.dev/robots.txt

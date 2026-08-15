@@ -1,13 +1,34 @@
 /**
- * Central site configuration. Change `NEXT_PUBLIC_APP_URL` when your domain is final
- * (e.g. https://toolsly.dev) — canonical URLs, sitemap, OG tags, and JSON-LD all follow this.
+ * Central site configuration. Production canonical domain is https://toolsly.dev.
+ * Override with NEXT_PUBLIC_APP_URL for local/preview builds only.
  */
+export const PRODUCTION_SITE_URL = "https://toolsly.dev";
+export const PRODUCTION_DOMAIN = "toolsly.dev";
+
+function normalizeSiteUrl(url: string): string {
+  return url.trim().replace(/\/+$/, "");
+}
+
+function resolveSiteUrl(): string {
+  const fromEnv = process.env.NEXT_PUBLIC_APP_URL?.trim();
+  if (fromEnv) return normalizeSiteUrl(fromEnv);
+
+  // Keep local SEO metadata on localhost during `next dev`
+  if (process.env.NODE_ENV === "development") {
+    return "http://localhost:3000";
+  }
+
+  return PRODUCTION_SITE_URL;
+}
+
 export const siteConfig = {
   name: process.env.NEXT_PUBLIC_APP_NAME ?? "Toolsly",
   tagline: "Local-first developer utilities",
   description:
-    "Free online developer tools that run entirely in your browser. JSON formatter, Base64, JWT decoder, UUID generator, and 70+ more — private, fast, no uploads.",
-  url: process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000",
+    "Free online developer tools at toolsly.dev — JSON formatter, Base64, JWT decoder, UUID generator, regex tester, and 70+ more. Everything runs in your browser. Private, fast, no uploads.",
+  url: resolveSiteUrl(),
+  domain: PRODUCTION_DOMAIN,
+  productionUrl: PRODUCTION_SITE_URL,
   icon: "/toolsly-icon.png",
   /** Next.js file-based OG image route — see app/opengraph-image.tsx */
   ogImage: "/opengraph-image",
@@ -24,7 +45,7 @@ export const siteConfig = {
   /** Optional — set when you create social accounts */
   twitter: {
     handle: process.env.NEXT_PUBLIC_TWITTER_HANDLE,
-    site: process.env.NEXT_PUBLIC_TWITTER_SITE,
+    site: process.env.NEXT_PUBLIC_TWITTER_SITE ?? "@toolsly",
   },
   /** Set after verifying in Google Search Console / Bing Webmaster Tools */
   verification: {
