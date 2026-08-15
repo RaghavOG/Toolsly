@@ -13,23 +13,6 @@ const nextConfig: NextConfig = {
   images: {
     formats: ["image/avif", "image/webp"],
   },
-  async redirects() {
-    return [
-      // Consolidate SEO to the apex production domain
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "www.toolsly.dev" }],
-        destination: "https://toolsly.dev/:path*",
-        permanent: true,
-      },
-      {
-        source: "/:path*",
-        has: [{ type: "host", value: "toolsly-sage.vercel.app" }],
-        destination: "https://toolsly.dev/:path*",
-        permanent: true,
-      },
-    ];
-  },
   async headers() {
     return [
       {

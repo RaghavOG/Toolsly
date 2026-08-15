@@ -35,7 +35,7 @@ Set under **Settings → Secrets and variables → Actions → Variables**:
 
 | Variable | Example | Used by |
 | -------- | ------- | ------- |
-| `NEXT_PUBLIC_APP_URL` | `https://toolsly.dev` | CD Docker build |
+| `NEXT_PUBLIC_APP_URL` | `https://toolsly-sage.vercel.app` | CD Docker build |
 | `NEXT_PUBLIC_ANALYTICS_ENABLED` | `false` | CD Docker build |
 
 ## Releases

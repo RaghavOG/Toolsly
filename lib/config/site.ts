@@ -1,9 +1,9 @@
 /**
- * Central site configuration. Production canonical domain is https://toolsly.dev.
+ * Central site configuration. Production canonical domain is https://toolsly-sage.vercel.app.
  * Override with NEXT_PUBLIC_APP_URL for local/preview builds only.
  */
-export const PRODUCTION_SITE_URL = "https://toolsly.dev";
-export const PRODUCTION_DOMAIN = "toolsly.dev";
+export const PRODUCTION_SITE_URL = "https://toolsly-sage.vercel.app";
+export const PRODUCTION_DOMAIN = "toolsly-sage.vercel.app";
 
 function normalizeSiteUrl(url: string): string {
   return url.trim().replace(/\/+$/, "");
@@ -25,7 +25,7 @@ export const siteConfig = {
   name: process.env.NEXT_PUBLIC_APP_NAME ?? "Toolsly",
   tagline: "Local-first developer utilities",
   description:
-    "Free online developer tools at toolsly.dev — JSON formatter, Base64, JWT decoder, UUID generator, regex tester, and 70+ more. Everything runs in your browser. Private, fast, no uploads.",
+    "Free online developer tools at toolsly-sage.vercel.app — JSON formatter, Base64, JWT decoder, UUID generator, regex tester, and 70+ more. Everything runs in your browser. Private, fast, no uploads.",
   url: resolveSiteUrl(),
   domain: PRODUCTION_DOMAIN,
   productionUrl: PRODUCTION_SITE_URL,

@@ -15,7 +15,7 @@ type PageMetadataInput = {
 
 const defaultKeywords = [
   "toolsly",
-  "toolsly.dev",
+  "toolsly-sage.vercel.app",
   "developer tools",
   "online dev tools",
   "free developer tools",
@@ -137,7 +137,7 @@ export function createToolMetadata(tool: ToolDefinition): Metadata {
     ...tool.keywords,
     ...tool.tags,
     "toolsly",
-    "toolsly.dev",
+    "toolsly-sage.vercel.app",
     "online tool",
     "free browser tool",
   ];
@@ -194,7 +194,7 @@ export function createCategoryMetadata(
   toolCount: number,
 ): Metadata {
   const title = `${categoryName} Tools Online (Free & Private)`;
-  const description = `${toolCount} free ${categoryName.toLowerCase()} tools on toolsly.dev — ${categoryDescription} All run locally in your browser. No uploads, no sign-up.`;
+  const description = `${toolCount} free ${categoryName.toLowerCase()} tools on toolsly-sage.vercel.app — ${categoryDescription} All run locally in your browser. No uploads, no sign-up.`;
   const path = `/tools/category/${categoryId}`;
   const keywords = [
     `${categoryName.toLowerCase()} tools online`,

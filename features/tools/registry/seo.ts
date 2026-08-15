@@ -108,8 +108,8 @@ export const toolSeoBySlug: Record<string, ToolSeoConfig> = {
     ],
     whyUse:
       "Debug query strings and encode user input without online services that log your URLs.",
-    exampleInput: "https://toolsly.dev/search?q=hello world",
-    exampleOutput: "Protocol: https:\nHost: toolsly.dev\nPath: /search\nQuery: ?q=hello world",
+    exampleInput: "https://toolsly-sage.vercel.app/search?q=hello world",
+    exampleOutput: "Protocol: https:\nHost: toolsly-sage.vercel.app\nPath: /search\nQuery: ?q=hello world",
     faqs: [
       {
         question: "What's the difference between encode and decode?",

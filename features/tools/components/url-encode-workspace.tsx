@@ -173,7 +173,7 @@ export function UrlEncodeWorkspace({ tool }: { tool: ToolDefinition }) {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setInput("https://toolsly.dev/search?q=hello world")}
+              onClick={() => setInput("https://toolsly-sage.vercel.app/search?q=hello world")}
             >
               Sample URL
             </Button>

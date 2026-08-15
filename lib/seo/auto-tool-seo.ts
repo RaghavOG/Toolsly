@@ -38,7 +38,7 @@ export function buildAutoToolSeo(tool: ToolDefinition): ToolSeoConfig {
     primaryKeyword,
     secondaryKeywords,
     metaTitle: `${tool.name} Online (Free, Fast & Private)`,
-    metaDescription: `${tool.description} Free on toolsly.dev — runs entirely in your browser. Instant, private, no uploads or sign-up.`,
+    metaDescription: `${tool.description} Free on toolsly-sage.vercel.app — runs entirely in your browser. Instant, private, no uploads or sign-up.`,
     relatedSlugs: pickRelatedSlugs(tool),
     whatIs: `${tool.name} is a browser-based utility that ${tool.description.charAt(0).toLowerCase()}${tool.description.slice(1)}`,
     howToUse: [

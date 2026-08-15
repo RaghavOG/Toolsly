@@ -2,8 +2,8 @@
 
 > Free local-first developer tools that run entirely in your browser.
 
-- Site: https://toolsly.dev
-- Docs: https://toolsly.dev/tools
+- Site: https://toolsly-sage.vercel.app
+- Docs: https://toolsly-sage.vercel.app/tools
 - GitHub: https://github.com/RaghavOG/Toolsly
 
 ## What is Toolsly?
@@ -12,15 +12,15 @@ Toolsly is a privacy-first utility workspace for developers. Paste JSON, JWTs, U
 
 ## Popular tools
 
-- JSON Formatter: https://toolsly.dev/tools/json-formatter
-- Base64 Encode/Decode: https://toolsly.dev/tools/base64
-- JWT Decoder: https://toolsly.dev/tools/jwt-decoder
-- UUID Generator: https://toolsly.dev/tools/uuid-generator
-- Regex Tester: https://toolsly.dev/tools/regex-tester
-- Password Generator: https://toolsly.dev/tools/password-generator
-- Kanban Board: https://toolsly.dev/tools/kanban-board
+- JSON Formatter: https://toolsly-sage.vercel.app/tools/json-formatter
+- Base64 Encode/Decode: https://toolsly-sage.vercel.app/tools/base64
+- JWT Decoder: https://toolsly-sage.vercel.app/tools/jwt-decoder
+- UUID Generator: https://toolsly-sage.vercel.app/tools/uuid-generator
+- Regex Tester: https://toolsly-sage.vercel.app/tools/regex-tester
+- Password Generator: https://toolsly-sage.vercel.app/tools/password-generator
+- Kanban Board: https://toolsly-sage.vercel.app/tools/kanban-board
 
 ## Optional
 
-- Sitemap: https://toolsly.dev/sitemap.xml
-- Robots: https://toolsly.dev/robots.txt
+- Sitemap: https://toolsly-sage.vercel.app/sitemap.xml
+- Robots: https://toolsly-sage.vercel.app/robots.txt

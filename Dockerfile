@@ -14,7 +14,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 
 ARG NEXT_PUBLIC_APP_NAME=Toolsly
-ARG NEXT_PUBLIC_APP_URL=https://toolsly.dev
+ARG NEXT_PUBLIC_APP_URL=https://toolsly-sage.vercel.app
 ARG NEXT_PUBLIC_ANALYTICS_ENABLED=false
 
 ENV NEXT_TELEMETRY_DISABLED=1 \

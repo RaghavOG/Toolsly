@@ -15,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-const SAMPLE = "https://toolsly.dev";
+const SAMPLE = "https://toolsly-sage.vercel.app";
 
 export function QrCodeGeneratorWorkspace({ tool }: { tool: ToolDefinition }) {
   const category = toolCategoryMap[tool.category];

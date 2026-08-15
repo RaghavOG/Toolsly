@@ -37,7 +37,7 @@ export function buildWebSiteSchema() {
     "@type": "WebSite",
     "@id": `${siteConfig.productionUrl}/#website`,
     name: siteConfig.name,
-    alternateName: ["Toolsly.dev", "Toolsly Developer Tools"],
+    alternateName: ["Toolsly", "Toolsly Developer Tools"],
     url: siteConfig.productionUrl,
     description: siteConfig.description,
     inLanguage: "en-US",
@@ -53,7 +53,7 @@ export function buildWebApplicationSchema() {
     "@type": "WebApplication",
     "@id": `${siteConfig.productionUrl}/#app`,
     name: siteConfig.name,
-    alternateName: "Toolsly.dev",
+    alternateName: "Toolsly",
     description: siteConfig.description,
     url: siteConfig.productionUrl,
     image: absoluteUrl(siteConfig.icon),
@@ -195,11 +195,11 @@ export function buildHomeFaqSchema() {
     {
       question: "What is Toolsly?",
       answer:
-        "Toolsly (toolsly.dev) is a local-first developer utility workspace with free online tools for JSON, encoding, text, security, and productivity — all running in your browser.",
+        "Toolsly (toolsly-sage.vercel.app) is a local-first developer utility workspace with free online tools for JSON, encoding, text, security, and productivity — all running in your browser.",
     },
     {
       question: "Is Toolsly free?",
-      answer: "Yes. Every tool on toolsly.dev is free with no account, no uploads, and no usage limits.",
+      answer: "Yes. Every tool on toolsly-sage.vercel.app is free with no account, no uploads, and no usage limits.",
     },
     {
       question: "Does Toolsly upload my data?",
@@ -213,7 +213,7 @@ export function buildHomeFaqSchema() {
     },
     {
       question: "What is the official Toolsly website?",
-      answer: "The official website is https://toolsly.dev.",
+      answer: "The official website is https://toolsly-sage.vercel.app.",
     },
   ]);
 }
