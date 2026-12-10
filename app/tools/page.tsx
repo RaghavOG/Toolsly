@@ -8,10 +8,10 @@ import { createPageMetadata } from "@/lib/seo/metadata";
 export const metadata = createPageMetadata({
   title: "All Developer Tools Online (Free & Private)",
   description:
-    "Browse 70+ free browser-local developer tools on toolsly-sage.vercel.app — JSON formatter, Base64, JWT decoder, UUID generator, hash tools, and more. No uploads, no sign-up.",
+    "Browse 70+ free browser-local developer tools on toolsly.raghavsingla.tech — JSON formatter, Base64, JWT decoder, UUID generator, hash tools, and more. No uploads, no sign-up.",
   path: "/tools",
   keywords: [
-    "toolsly-sage.vercel.app",
+    "toolsly.raghavsingla.tech",
     "developer tools online",
     "free dev utilities",
     "browser tools",

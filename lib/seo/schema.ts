@@ -44,6 +44,14 @@ export function buildWebSiteSchema() {
     publisher: {
       "@id": `${siteConfig.productionUrl}/#organization`,
     },
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${siteConfig.productionUrl}/tools?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
   };
 }
 
@@ -195,11 +203,11 @@ export function buildHomeFaqSchema() {
     {
       question: "What is Toolsly?",
       answer:
-        "Toolsly (toolsly-sage.vercel.app) is a local-first developer utility workspace with free online tools for JSON, encoding, text, security, and productivity — all running in your browser.",
+        "Toolsly (toolsly.raghavsingla.tech) is a local-first developer utility workspace with free online tools for JSON, encoding, text, security, and productivity — all running in your browser.",
     },
     {
       question: "Is Toolsly free?",
-      answer: "Yes. Every tool on toolsly-sage.vercel.app is free with no account, no uploads, and no usage limits.",
+      answer: "Yes. Every tool on toolsly.raghavsingla.tech is free with no account, no uploads, and no usage limits.",
     },
     {
       question: "Does Toolsly upload my data?",
@@ -213,7 +221,7 @@ export function buildHomeFaqSchema() {
     },
     {
       question: "What is the official Toolsly website?",
-      answer: "The official website is https://toolsly-sage.vercel.app.",
+      answer: "The official website is https://toolsly.raghavsingla.tech.",
     },
   ]);
 }
