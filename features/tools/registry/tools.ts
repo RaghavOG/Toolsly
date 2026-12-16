@@ -2,6 +2,23 @@ import type { ToolDefinition } from "@/features/tools/types";
 
 export const tools: ToolDefinition[] = [
   {
+    id: "calculator",
+    slug: "calculator",
+    name: "Calculator",
+    description: "Perform basic arithmetic calculations in your browser.",
+    category: "productivity",
+    tags: ["calculator", "math", "arithmetic"],
+    keywords: ["calculator", "basic calculator", "addition", "subtraction", "multiplication", "division"],
+    inputType: "none",
+    outputType: "text",
+    executionMode: "sync",
+    supportsFileDrop: false,
+    supportsCopy: true,
+    supportsDownload: false,
+    featured: false,
+    status: "available",
+  },
+  {
     id: "json-formatter",
     slug: "json-formatter",
     name: "JSON Formatter",

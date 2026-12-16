@@ -345,6 +345,14 @@ const TimezoneConverterWorkspace = dynamic(
   { loading: WorkspaceSkeleton, ssr: false },
 );
 
+const CalculatorWorkspace = dynamic(
+  () =>
+    import("@/features/tools/components/calculator-workspace").then((mod) => ({
+      default: mod.CalculatorWorkspace,
+    })),
+  { loading: WorkspaceSkeleton, ssr: false },
+);
+
 const DateCalculatorWorkspace = dynamic(
   () =>
     import("@/features/tools/components/date-calculator-workspace").then((mod) => ({
@@ -703,6 +711,9 @@ export function ToolWorkspaceLazy({ tool }: { tool: ToolDefinition }) {
   }
   if (tool.slug === "timezone-converter") {
     return <TimezoneConverterWorkspace tool={tool} />;
+  }
+  if (tool.slug === "calculator") {
+    return <CalculatorWorkspace tool={tool} />;
   }
   if (tool.slug === "date-calculator") {
     return <DateCalculatorWorkspace tool={tool} />;
