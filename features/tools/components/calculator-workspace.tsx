@@ -1,44 +1,15 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Calculator as CalculatorIcon, Delete } from "lucide-react";
 import type { ToolDefinition } from "@/features/tools/types";
 import { CopyChip } from "@/components/tool-shell/tool-panels";
 import { ToolLayout } from "@/components/tool-shell/tool-layout";
 import { ToolToolbar } from "@/components/tool-shell/tool-toolbar";
 import { toolBreadcrumb } from "@/features/tools/components/tool-workspace-shared";
+import { evaluate } from "@/features/tools/logic/calculator";
 
 const KEYS = ["7", "8", "9", "÷", "4", "5", "6", "×", "1", "2", "3", "−", "0", ".", "=", "+"];
-
-function evaluate(expression: string): string {
-  const tokens = expression.match(/(?:\d+(?:\.\d*)?|\.\d+)|[+−×÷]/g);
-  if (!tokens || tokens.join("") !== expression.replace(/\s/g, "") || tokens.length % 2 === 0) {
-    return "Error";
-  }
-  const values: number[] = [];
-  const operators: string[] = [];
-  for (let i = 0; i < tokens.length; i++) {
-    if (i % 2 === 0) {
-      const number = Number(tokens[i]);
-      if (!Number.isFinite(number)) return "Error";
-      values.push(number);
-    } else {
-      operators.push(tokens[i]);
-    }
-  }
-  for (const op of ["×", "÷"]) {
-    for (let i = 0; i < operators.length;) {
-      if (operators[i] === op) {
-        if (op === "÷" && values[i + 1] === 0) return "Cannot divide by zero";
-        values.splice(i, 2, op === "×" ? values[i] * values[i + 1] : values[i] / values[i + 1]);
-        operators.splice(i, 1);
-      } else i++;
-    }
-  }
-  let result = values[0];
-  operators.forEach((op, i) => { result = op === "+" ? result + values[i + 1] : result - values[i + 1]; });
-  return Number.isFinite(result) ? String(Number(result.toPrecision(12))) : "Error";
-}
 
 export function CalculatorWorkspace({ tool }: { tool: ToolDefinition }) {
   const [expression, setExpression] = useState("");
@@ -49,16 +20,39 @@ export function CalculatorWorkspace({ tool }: { tool: ToolDefinition }) {
       setResult(evaluate(expression));
       return;
     }
+    if (result && /^\d/.test(key)) {
+      setExpression(key);
+      setResult("");
+      return;
+    }
     setResult("");
     setExpression((current) => /[+−×÷]/.test(key) && /[+−×÷]$/.test(current)
       ? current.slice(0, -1) + key
       : current + key);
   }
 
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      const key = event.key;
+      if (/^\d$/.test(key)) press(key);
+      else if (key === ".") press(".");
+      else if (key === "+") press("+");
+      else if (key === "-") press("−");
+      else if (key === "*") press("×");
+      else if (key === "/") press("÷");
+      else if (key === "Enter" || key === "=") press("=");
+      else if (key === "Backspace") setExpression((v) => v.slice(0, -1));
+      else if (key === "Escape") { setExpression(""); setResult(""); }
+    }
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [expression, result]);
+
   return (
     <ToolLayout toolbar={<ToolToolbar slug={tool.slug} title={tool.name} description={tool.description} icon={<CalculatorIcon className="size-5" />} breadcrumb={toolBreadcrumb(tool)} />}>
       <div className="mx-auto w-full max-w-sm rounded-xl border border-border/60 bg-card p-4">
-        <output aria-live="polite" aria-label="Calculator display" className="mb-3 flex min-h-24 flex-col items-end justify-center overflow-hidden rounded-lg bg-muted/50 px-4 py-3 font-mono">
+        <p className="mb-3 text-center text-xs text-muted-foreground">Test page made by a Harness agent</p>
+        <output aria-live="polite" aria-label="Calculator display" className="mb-3 flex min-h-24 flex-col items-end justify-center overflow-hidden rounded-lg border border-border/60 bg-muted/50 px-4 py-3 font-mono">
           <span className="max-w-full break-all text-sm text-muted-foreground">{expression || "0"}</span>
           <span className="max-w-full break-all text-3xl font-semibold">{result || expression || "0"}</span>
         </output>
