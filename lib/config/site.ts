@@ -1,6 +1,7 @@
 /**
  * Central site configuration. Production canonical domain is https://toolsly.raghavsingla.tech.
- * Override with NEXT_PUBLIC_APP_URL for local/preview builds only.
+ * Override with NEXT_PUBLIC_APP_URL for local builds or another custom domain. A
+ * *.vercel.app value is ignored, or search engines would index that address instead.
  */
 export const PRODUCTION_SITE_URL = "https://toolsly.raghavsingla.tech";
 export const PRODUCTION_DOMAIN = "toolsly.raghavsingla.tech";
@@ -9,9 +10,11 @@ function normalizeSiteUrl(url: string): string {
   return url.trim().replace(/\/+$/, "");
 }
 
-function resolveSiteUrl(): string {
+const VERCEL_ADDRESS = /^(?:https?:\/\/)?[^/]+\.vercel\.app(?:\/|$)/i;
+
+export function resolveSiteUrl(): string {
   const fromEnv = process.env.NEXT_PUBLIC_APP_URL?.trim();
-  if (fromEnv) return normalizeSiteUrl(fromEnv);
+  if (fromEnv && !VERCEL_ADDRESS.test(fromEnv)) return normalizeSiteUrl(fromEnv);
 
   // Keep local SEO metadata on localhost during `next dev`
   if (process.env.NODE_ENV === "development") {
